@@ -10,7 +10,7 @@ const HomeApp = lazy(() => import('./modules/Home/App.jsx'));
 
 const getActiveModule = (pathname) => {
   const clean = (pathname || '/').toLowerCase();
-  if (clean === '/home' || clean.startsWith('/home/')) {
+  if (clean === '/' || clean === '/home' || clean.startsWith('/home/')) {
     return 'home';
   }
   if (clean === '/community' || clean.startsWith('/community/')) {

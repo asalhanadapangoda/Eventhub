@@ -45,11 +45,11 @@ export default function UpcomingEventsSection({
   };
 
   return (
-    <section className="events-main-section" id="events-section">
+    <section className="events-main-section trace-hero-section-target" id="events-section" aria-labelledby="upcoming-events-title" tabIndex={-1}>
       <div className="section-container">
         
         <div className="section-header-row">
-          <h2 className="section-title">
+          <h2 className="section-title" id="upcoming-events-title">
             Upcoming Events
           </h2>
           <div className="header-right-controls">

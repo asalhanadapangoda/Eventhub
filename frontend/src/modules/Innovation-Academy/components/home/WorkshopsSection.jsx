@@ -4,19 +4,15 @@ import { Calendar, ArrowRight, Video, MapPin, Clock, User } from 'lucide-react';
 import { formatImageUrl, handleImageError } from '../../utils/imageUrl';
 import { getWorkshopFacilitators } from '../../services/api';
 
-export default function WorkshopsSection({ workshops = [] }) {
+export default function WorkshopsSection({ workshops, loading = false }) {
   const [selectedFilter, setSelectedFilter] = useState('all');
-
-  // Strictly enforce: ONLY display if workshops exist in database. If empty, do not display in frontend.
-  if (!workshops || !Array.isArray(workshops) || workshops.length === 0) {
-    return null;
-  }
+  const workshopList = Array.isArray(workshops) ? workshops : [];
 
   // Dynamically extract program filter tabs from the database workshops
   const programTabs = [];
   const seenSlugs = new Set();
 
-  workshops.forEach((w) => {
+  workshopList.forEach((w) => {
     const slug =
       w.programSlug ||
       w.programId?.slug ||
@@ -35,14 +31,14 @@ export default function WorkshopsSection({ workshops = [] }) {
     }
   });
 
-  const filteredWorkshops = workshops.filter((w) => {
+  const filteredWorkshops = workshopList.filter((w) => {
     if (selectedFilter === 'all') return true;
     const pSlug = w.programSlug || w.programId?.slug;
     return pSlug === selectedFilter;
   });
 
   return (
-    <section id="workshops" className="academy-workshops" aria-labelledby="academy-workshops-title">
+    <section id="workshops" className="academy-workshops trace-hero-section-target" aria-labelledby="academy-workshops-title" tabIndex={-1}>
       <div className="academy-section-inner">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -64,35 +60,43 @@ export default function WorkshopsSection({ workshops = [] }) {
         </div>
 
         {/* Filter Tabs - Swipeable on mobile */}
-        <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-none sm:flex-wrap">
-          <button
-            type="button"
-            aria-pressed={selectedFilter === 'all'}
-            onClick={() => setSelectedFilter('all')}
-            className="academy-workshop-filter px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0"
-          >
-            All Workshops ({workshops.length})
-          </button>
+        {workshopList.length > 0 && (
+          <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-none sm:flex-wrap">
+            <button
+              type="button"
+              aria-pressed={selectedFilter === 'all'}
+              onClick={() => setSelectedFilter('all')}
+              className="academy-workshop-filter px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0"
+            >
+              All Workshops ({workshopList.length})
+            </button>
 
-          {programTabs.map((tab) => {
-            const count = workshops.filter((w) => {
-              const pSlug = w.programSlug || w.programId?.slug;
-              return pSlug === tab.slug;
-            }).length;
+            {programTabs.map((tab) => {
+              const count = workshopList.filter((w) => {
+                const pSlug = w.programSlug || w.programId?.slug;
+                return pSlug === tab.slug;
+              }).length;
 
-            return (
-              <button
-                key={tab.slug}
-                type="button"
-                aria-pressed={selectedFilter === tab.slug}
-                onClick={() => setSelectedFilter(tab.slug)}
-                className="academy-workshop-filter px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0"
-              >
-                {tab.title} ({count})
-              </button>
-            );
-          })}
-        </div>
+              return (
+                <button
+                  key={tab.slug}
+                  type="button"
+                  aria-pressed={selectedFilter === tab.slug}
+                  onClick={() => setSelectedFilter(tab.slug)}
+                  className="academy-workshop-filter px-4 py-2 rounded-xl text-xs font-semibold transition-colors shrink-0"
+                >
+                  {tab.title} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {filteredWorkshops.length === 0 && (
+          <p className="academy-section-description" role="status">
+            {loading ? 'Loading workshops…' : 'No workshops to show.'}
+          </p>
+        )}
 
         {/* Workshop Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

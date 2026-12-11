@@ -487,7 +487,7 @@ export default function HomePage() {
         <ProgramsSection programs={programs} />
 
         {/* 5. Workshops & Activities (Selected upcoming workshops from both programs) */}
-        <WorkshopsSection workshops={workshops} />
+        <WorkshopsSection workshops={workshops} loading={loading} />
       </main>
 
       {/* 7. Footer */}

@@ -59,7 +59,7 @@ export default function ProgramsSection({ programs = [] }) {
   };
 
   return (
-    <section id="programs" className="academy-programs" aria-labelledby="academy-programs-title">
+    <section id="programs" className="academy-programs trace-hero-section-target" aria-labelledby="academy-programs-title" tabIndex={-1}>
       <div className="academy-section-inner">
         {/* Section Header */}
         <div className="max-w-3xl mb-8 sm:mb-12">

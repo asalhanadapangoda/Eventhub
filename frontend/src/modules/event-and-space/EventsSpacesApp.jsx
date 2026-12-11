@@ -754,13 +754,7 @@ export default function App() {
       >
         {activeTab === 'home' && (
           <>
-            <HeroSection
-              scrollToEvents={scrollToEvents}
-              onNavigateSpaces={() => {
-                setActiveTab('venues-page');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
+            <HeroSection />
             <WhyJoinSection />
             <UpcomingEventsSection
               events={events}
@@ -774,6 +768,7 @@ export default function App() {
             />
             <PastEventsSection
               events={events}
+              loading={loading}
               setActiveTab={setActiveTab}
               onSelectPastEvent={(evt) => {
                 setSelectedPastEvent(evt);

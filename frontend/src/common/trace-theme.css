@@ -67,3 +67,57 @@
     rgb(0 0 0 / 58%) 52%,
     rgb(0 0 0 / 48%) 100%);
 }
+
+.trace-hero-section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.trace-hero-section-tab {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(100%, 12.5rem);
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 0.625rem;
+  background: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(12px);
+  color: var(--trace-white);
+  font: 600 0.875rem/1.4 var(--font-display, sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+
+.trace-hero-section-tab:hover,
+.trace-hero-section-tab:focus-visible {
+  background: rgb(255 255 255 / 19%);
+  border-color: var(--trace-iris-300);
+}
+
+.trace-hero-section-tab:focus-visible {
+  outline: 2px solid var(--trace-iris-300);
+  outline-offset: 4px;
+}
+
+.trace-hero-section-tab-icon {
+  display: grid;
+  flex: 0 0 1.875rem;
+  height: 1.875rem;
+  place-items: center;
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 14%);
+}
+
+.trace-hero-section-tab-arrow {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.trace-hero-section-target {
+  scroll-margin-top: calc(var(--trace-navbar-offset) + 0.5rem);
+}

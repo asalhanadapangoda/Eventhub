@@ -1,62 +1,7 @@
 import React from 'react';
-import { Linkedin } from 'lucide-react';
 import { GOVERNANCE_GROUPS } from '../data/aboutData';
-import { MemberAvatar } from './Visuals';
-
-function MemberCard({ member, onSelectMember }) {
-  return (
-    <div
-      onClick={() => onSelectMember(member)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelectMember(member);
-        }
-      }}
-      className="group bg-white rounded-xl border border-trace-line shadow-sm p-4 text-center transition-all duration-200 hover:shadow-md hover:border-trace-iris-light hover:-translate-y-0.5 cursor-pointer flex flex-col items-center justify-between"
-    >
-      <div className="w-full">
-        <MemberAvatar
-          name={member.name}
-          image={member.image}
-          initials={member.initials}
-        />
-        <h4 className="text-[13px] font-bold text-trace-ink mb-1">{member.name}</h4>
-        {member.role && (
-          <p className="text-[11px] text-trace-muted leading-relaxed max-w-[220px] mx-auto">
-            {member.role}
-          </p>
-        )}
-      </div>
-
-      {member.hasLinkedIn && (
-        <div className="mt-3">
-          {member.linkedinUrl ? (
-            <a
-              href={member.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              aria-label={`${member.name} LinkedIn profile`}
-              className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-trace-iris-tint text-trace-iris-hover hover:bg-trace-iris-hover hover:text-white transition-colors"
-            >
-              <Linkedin className="w-3 h-3" />
-            </a>
-          ) : (
-            <span
-              aria-label={`${member.name} LinkedIn profile`}
-              className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-trace-iris-tint text-trace-iris-hover hover:bg-trace-iris-hover hover:text-white transition-colors"
-            >
-              <Linkedin className="w-3 h-3" />
-            </span>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
+import { UNIVERSITY_REPRESENTATIVE_GROUPS } from '../data/universityRepresentatives';
+import MemberGroup from './MemberGroup';
 
 export default function GovernanceSection({ onSelectMember }) {
   return (
@@ -72,24 +17,20 @@ export default function GovernanceSection({ onSelectMember }) {
           </h2>
         </div>
 
-        {/* 4 Leadership & Team Groups */}
         <div className="space-y-11">
-          {GOVERNANCE_GROUPS.map((group) => (
-            <div key={group.id}>
-              <h3 className="text-base sm:text-lg font-bold text-trace-ink mb-5">
-                {group.title}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {group.members.map((member) => (
-                  <MemberCard
-                    key={`${group.id}-${member.name}`}
-                    member={{ ...member, groupTitle: group.title }}
-                    onSelectMember={onSelectMember}
-                  />
-                ))}
-              </div>
-            </div>
+          {GOVERNANCE_GROUPS.map(({ id, title, members }) => (
+            <MemberGroup key={id} title={title} members={members} onSelectMember={onSelectMember} />
           ))}
+          <div id="university-representatives">
+            <h3 className="text-base sm:text-lg font-bold text-trace-ink mb-5">
+              University Innovation Representation
+            </h3>
+            <div className="space-y-8">
+              {UNIVERSITY_REPRESENTATIVE_GROUPS.map(({ university, representatives }) => (
+                <MemberGroup key={university} title={university} members={representatives} headingLevel={4} />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

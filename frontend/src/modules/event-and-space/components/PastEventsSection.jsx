@@ -525,17 +525,13 @@ export default function PastEventsSection({
     }
   };
 
-  if (!isFullView && allPastEvents.length === 0) {
-    return null;
-  }
-
   return (
-    <section className="past-events-section" id="past-showcase">
+    <section className="past-events-section trace-hero-section-target" id="past-showcase" aria-labelledby="past-events-title" tabIndex={-1}>
       <div className="section-container">
         {/* Header with Title and Top See More Action */}
         <div className="past-section-header-row">
           <div className="past-section-header">
-            <h2>Explore Past Events</h2>
+            <h2 id="past-events-title">Explore Past Events</h2>
             <p>Catch up on what you missed and get a feel for the TRACE experience.</p>
           </div>
           <button
@@ -550,7 +546,9 @@ export default function PastEventsSection({
         {/* Dynamic Grid Showing Past Events */}
         {homeDisplayEvents.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '2.5rem 1rem', background: '#ffffff', borderRadius: '12px', border: '1px solid var(--trace-slate-200)' }}>
-            <p style={{ color: 'var(--trace-slate-500)', margin: 0 }}>No past events under this series yet.</p>
+            <p style={{ color: 'var(--trace-slate-500)', margin: 0 }} role="status">
+              {loading ? 'Loading past events…' : 'No past events to show.'}
+            </p>
           </div>
         ) : (
           <div className="events-grid-3col">

@@ -1,5 +1,12 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { CalendarDays, History } from 'lucide-react';
+import HeroSectionTabs from '../../../common/HeroSectionTabs';
 import { optimizeImageUrl } from '../utils/eventUtils';
+
+const EVENT_SECTIONS = [
+  { id: 'past-showcase', label: 'Past Events', icon: History },
+  { id: 'events-section', label: 'Upcoming Events', icon: CalendarDays },
+];
 
 const DEFAULT_SETTINGS = {
   heroMediaType: 'default',
@@ -12,7 +19,7 @@ const DEFAULT_SETTINGS = {
     "Be part of Sri Lanka's largest innovation ecosystem to make an impact.",
 };
 
-export default function HeroSection({ scrollToEvents, onNavigateSpaces }) {
+export default function HeroSection() {
   const videoRef = useRef(null);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [settings, setSettings] = useState(() => {
@@ -228,29 +235,7 @@ export default function HeroSection({ scrollToEvents, onNavigateSpaces }) {
               "Be part of Sri Lanka's largest innovation ecosystem to make an impact."}
           </p>
 
-          {/* Action Buttons */}
-          <div className="hero-custom-actions">
-            <button
-              type="button"
-              className="btn-hero-primary"
-              onClick={() => scrollToEvents && scrollToEvents('upcoming')}
-            >
-              Explore Upcoming Events
-            </button>
-            <button
-              type="button"
-              className="btn-hero-secondary"
-              onClick={() => {
-                if (onNavigateSpaces) {
-                  onNavigateSpaces();
-                } else if (scrollToEvents) {
-                  scrollToEvents('venues-page');
-                }
-              }}
-            >
-              Explore Spaces
-            </button>
-          </div>
+          <HeroSectionTabs label="Event sections" sections={EVENT_SECTIONS} />
         </div>
       </div>
     </section>

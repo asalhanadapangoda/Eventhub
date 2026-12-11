@@ -163,16 +163,31 @@ export function TraceNavbar({
 
 const STATS = [
   {
-    n: 2500,
+    n: 100,
     suffix: '+',
-    label: 'Expert Community',
-    icon: 'M16 11a4 4 0 1 0-8 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+    label: 'Innovation Ecosystem',
+    featured: true,
+    icon: 'M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 7v5m0 0-7 5m7-5 7 5',
+  },
+  {
+    prefix: '$',
+    n: 120,
+    suffix: 'M',
+    label: 'Ecosystem Annual Revenue',
+    featured: true,
+    icon: 'M3 16h4v5H3zM10 12h4v9h-4zM17 9h4v12h-4zM3 12l6-6 4 3 7-6M16 3h4v4',
   },
   {
     n: 300,
     suffix: '+',
     label: 'Startups',
     icon: 'M12 3c3 2 5 5 5 9l-2 3H9l-2-3c0-4 2-7 5-9zM9 18l-2 3M15 18l2 3M12 9v.01',
+  },
+  {
+    n: 500,
+    suffix: '+',
+    label: 'Researchers',
+    icon: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8 15h8',
   },
   {
     n: 50,
@@ -193,12 +208,6 @@ const STATS = [
     icon: 'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   },
   {
-    n: 500,
-    suffix: '+',
-    label: 'Researchers',
-    icon: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8 15h8',
-  },
-  {
     n: 28,
     suffix: '',
     label: 'Connected Universities',
@@ -211,17 +220,10 @@ const STATS = [
     icon: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
   },
   {
-    n: 15,
+    n: 50,
     suffix: '+',
     label: 'Annual Events',
     icon: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
-  },
-  {
-    prefix: '$',
-    n: 120,
-    suffix: 'M',
-    label: 'Ecosystem Revenue',
-    icon: 'M3 3v18h18M7 16l4-4 4 4 5-6',
   },
   {
     prefix: 'LKR ',
@@ -231,8 +233,9 @@ const STATS = [
     icon: 'M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3 11l9-6 9 6',
   },
   {
+    prefix: 'LKR ',
     n: 3,
-    suffix: 'Billion+',
+    suffix: ' Billion+',
     label: 'Indirect Income to Government',
     icon: 'M12 2a10 10 0 1 0 10 10H12V2zM20.5 7A10 10 0 0 0 15 2.5V8h5.5z',
   },
@@ -343,21 +346,31 @@ export default function App() {
                 ecosystem.
               </p>
             </div>
-            <div className="grid">
+            <div className="stats-grid">
               {STATS.map((stat, idx) => (
-                <div className="card rv" key={stat.label} data-stat-idx={idx}>
+                <div
+                  className={`stat-card rv${stat.featured ? ' stat-card-featured' : ''}`}
+                  key={stat.label}
+                  data-stat-idx={idx}
+                >
+                  {stat.featured && (
+                    <svg className="stat-wave" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 64C78 64 110 7 200 0V64Z" />
+                      <path d="M42 64C118 64 141 34 200 22V64Z" />
+                    </svg>
+                  )}
                   <div className="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                       <path d={stat.icon} />
                     </svg>
                   </div>
                   <div className="stat-body">
-                    <div className="num">
-                      {stat.prefix && <span className="num-prefix">{stat.prefix}</span>}
+                    <div className="stat-value">
+                      {stat.prefix && <span className="stat-prefix">{stat.prefix}</span>}
                       <span>{counts[idx].toLocaleString('en-US')}</span>
                       {stat.suffix && <sup>{stat.suffix}</sup>}
                     </div>
-                    <div className="label">{stat.label}</div>
+                    <div className="stat-label">{stat.label}</div>
                   </div>
                 </div>
               ))}

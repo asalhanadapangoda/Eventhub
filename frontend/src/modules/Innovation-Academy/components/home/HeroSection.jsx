@@ -1,6 +1,11 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { GraduationCap, Presentation } from 'lucide-react';
+import HeroSectionTabs from '../../../../common/HeroSectionTabs';
+
+const ACADEMY_SECTIONS = [
+  { id: 'programs', label: 'Programs', icon: GraduationCap },
+  { id: 'workshops', label: 'Workshops', icon: Presentation },
+];
 
 export default function HeroSection() {
   return (
@@ -26,16 +31,7 @@ export default function HeroSection() {
             through hands-on prototyping, human-centered design, and high-growth incubation.
           </p>
 
-          <div className="academy-hero__actions">
-            <a href="#showcase" className="academy-button academy-button--primary">
-              Explore innovation
-              <ArrowDown size={17} aria-hidden="true" />
-            </a>
-            <Link to="/programs" className="academy-button academy-button--outline">
-              Explore programs
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
+          <HeroSectionTabs label="Academy sections" sections={ACADEMY_SECTIONS} />
         </div>
       </div>
     </section>

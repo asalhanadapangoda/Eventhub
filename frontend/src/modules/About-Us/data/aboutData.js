@@ -127,10 +127,28 @@ export const IMPACT_DATA = {
   ctaLabel: 'Our Programs',
 };
 
+const aroshaBrouwer = {
+  name: 'Arosha Brouwer',
+  role: 'Chief Impact Officer for TrueTribe',
+  image: '/about-us/team/arosha-brouwer.jpg',
+  initials: 'AB',
+  hasLinkedIn: true,
+  linkedinUrl: 'https://www.linkedin.com/in/aroshabrouwer/',
+};
+
+const sivarajahRamanathan = {
+  name: 'Sivarajah Ramanathan',
+  role: 'Former Mission Director at Startup TN',
+  image: '/about-us/team/sivarajah-ramanathan.png',
+  initials: 'SR',
+  hasLinkedIn: true,
+  linkedinUrl: 'https://www.linkedin.com/in/sivarajahr/',
+};
+
 export const GOVERNANCE_GROUPS = [
   {
-    id: 'founders-advisors',
-    title: 'Board of Founders / Advisors (11)',
+    id: 'board-of-founders',
+    title: 'Board of Founders',
     members: [
       {
         name: 'Dr. Ajith Pasqual',
@@ -222,8 +240,37 @@ export const GOVERNANCE_GROUPS = [
     ],
   },
   {
+    id: 'global-innovation-ambassadors',
+    title: 'Global Innovation Ambassadors',
+    members: [
+      {
+        name: 'Dr. Bandula Wijay',
+        image: '/about-us/team/bandula-wijay.jpeg',
+        initials: 'BW',
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/bandula-wijay-phd-dsc-b7581224/',
+      },
+      aroshaBrouwer,
+      {
+        name: 'Geetha Tharmaratnam',
+        image: '/about-us/team/geetha-tharmaratnam.jpeg',
+        initials: 'GT',
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/geetha-tharmaratnam/',
+      },
+      sivarajahRamanathan,
+      {
+        name: 'Sojan Prajapati',
+        image: '/about-us/team/sojan-prajapati.jpeg',
+        initials: 'SP',
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/sojan-prajapati/',
+      },
+    ],
+  },
+  {
     id: 'board-council',
-    title: 'Board Directors / Council (15)',
+    title: 'TRACE Council Member (14)',
     members: [
       {
         name: 'Kusal Subasinghe',
@@ -265,14 +312,7 @@ export const GOVERNANCE_GROUPS = [
         hasLinkedIn: true,
         linkedinUrl: 'https://www.linkedin.com/in/ajith-pasqual/',
       },
-      {
-        name: 'Arosha Brouwer',
-        role: 'Chief Impact Officer for TrueTribe',
-        image: '/about-us/team/arosha-brouwer.jpg',
-        initials: 'AB',
-        hasLinkedIn: true,
-        linkedinUrl: 'https://www.linkedin.com/in/aroshabrouwer/',
-      },
+      aroshaBrouwer,
       {
         name: 'Clautilda Arockiam',
         role: 'Head of Marketing & Strategy - Global Sports & Fashion at Henkel',
@@ -296,14 +336,6 @@ export const GOVERNANCE_GROUPS = [
         initials: 'MS',
         hasLinkedIn: true,
         linkedinUrl: 'https://www.linkedin.com/in/mnmshirazi/',
-      },
-      {
-        name: 'Nuwan Senaratna',
-        role: 'Director of Orysys & Founder of Lanka Data',
-        image: '/about-us/team/nuwan-senaratna.jpg',
-        initials: 'NS',
-        hasLinkedIn: true,
-        linkedinUrl: 'https://www.linkedin.com/in/nuwansenaratna/',
       },
       {
         name: 'Praveena Joseph De Saram',
@@ -337,19 +369,12 @@ export const GOVERNANCE_GROUPS = [
         hasLinkedIn: true,
         linkedinUrl: 'https://www.linkedin.com/in/ruchira-wijesena/',
       },
-      {
-        name: 'Sivarajah Ramanathan',
-        role: 'Former Mission Director at Startup TN',
-        image: '/about-us/team/sivarajah-ramanathan.png',
-        initials: 'SR',
-        hasLinkedIn: true,
-        linkedinUrl: 'https://www.linkedin.com/in/sivarajahr/',
-      },
+      sivarajahRamanathan,
     ],
   },
   {
     id: 'operations-team',
-    title: 'Coparate office Staff (10)',
+    title: 'Coparate office Staff (9)',
     members: [
       {
         name: 'Heminda Jayaweera',
@@ -361,10 +386,11 @@ export const GOVERNANCE_GROUPS = [
       },
       {
         name: 'Manodya Nabadawewa',
-        role: 'Head of Special Projects Executive Assistant to Executive Director',
+        role: 'Head of Project and Innovation',
         image: '/about-us/team/manodya-nabadawewa.jpeg',
         initials: 'MN',
         hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/manodyanabadawewa/',
       },
       {
         name: 'Eresh Chathuranga',
@@ -372,6 +398,7 @@ export const GOVERNANCE_GROUPS = [
         image: '/about-us/team/eresh-chathuranga.jpeg',
         initials: 'EC',
         hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/eresh-chathuranga-1b391310a/',
       },
       {
         name: 'Thihara Mallikaratchy',
@@ -379,10 +406,11 @@ export const GOVERNANCE_GROUPS = [
         image: '/about-us/team/thihara-mallikaratchy.jpeg',
         initials: 'TM',
         hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/thiharam/',
       },
       {
         name: 'Neranjana Rashmi',
-        role: 'Executive - Project Management',
+        role: 'Senior Executive - Project Management',
         image: '/about-us/team/neranjana-rashmi.jpeg',
         initials: 'NR',
         hasLinkedIn: true,
@@ -390,17 +418,11 @@ export const GOVERNANCE_GROUPS = [
       },
       {
         name: 'Noora Navavi',
-        role: 'Executive Innovation Manager',
+        role: 'Executive Innovation Management',
         image: '/about-us/team/noora-navavi.jpeg',
         initials: 'NN',
-        hasLinkedIn: false,
-      },
-      {
-        name: 'Tharusha Randima',
-        role: '',
-        image: '/about-us/team/tharusha-randima.jpeg',
-        initials: 'TR',
-        hasLinkedIn: false,
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/noora-navavi/',
       },
       {
         name: 'Sheron Deeshan',
@@ -408,6 +430,7 @@ export const GOVERNANCE_GROUPS = [
         image: '/about-us/team/sheron-deeshan.jpeg',
         initials: 'SD',
         hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/sheron-deeshan/',
       },
       {
         name: 'Asal Handapangoda',
@@ -418,10 +441,10 @@ export const GOVERNANCE_GROUPS = [
         linkedinUrl: 'https://www.linkedin.com/in/asal-handapangoda/',
       },
       {
-        name: 'Isuruka Perera',
+        name: 'Sandunika Palindi',
         role: 'Finance Executive',
-        image: '/about-us/team/isuruka-perera.webp',
-        initials: 'IP',
+        image: '/about-us/team/sandunika-palindi.jpeg',
+        initials: 'SP',
         hasLinkedIn: false,
       },
     ],
@@ -442,7 +465,8 @@ export const GOVERNANCE_GROUPS = [
         role: '',
         image: '/about-us/team/sachini-nisansala.jpeg',
         initials: 'SN',
-        hasLinkedIn: false,
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/sachini-thennakoon-6b5277320/',
       },
       {
         name: 'Induwara Rathnayake',
@@ -456,14 +480,16 @@ export const GOVERNANCE_GROUPS = [
         role: '',
         image: '/about-us/team/achini-inushika.jpeg',
         initials: 'AI',
-        hasLinkedIn: false,
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/achini-jayarathne-598167337/',
       },
       {
         name: 'Dinusha Lakmali',
         role: '',
         image: '/about-us/team/dinusha-lakmali.jpeg',
         initials: 'DL',
-        hasLinkedIn: false,
+        hasLinkedIn: true,
+        linkedinUrl: 'https://www.linkedin.com/in/dinusha-lakmali-769829334/',
       },
     ],
   },
