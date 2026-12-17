@@ -1,0 +1,123 @@
+.student-founder {
+  --founder-gap: clamp(2rem, 5vw, 4.5rem);
+  display: grid;
+  gap: var(--founder-gap);
+}
+
+.student-founder section {
+  scroll-margin-top: calc(var(--trace-navbar-offset, 5rem) + 1.5rem);
+}
+
+
+.founder-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--founder-gap);
+}
+
+.founder-row img,
+.founder-video video {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.founder-row img {
+  object-fit: cover;
+  aspect-ratio: 1.55;
+}
+
+.student-founder .founder-row h2,
+.student-founder .founder-row h3 {
+  font-size: clamp(2rem, 3.7vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.student-founder .founder-row h3 {
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+}
+
+.student-founder .founder-row p {
+  margin-top: 1rem;
+  font-size: 1.025rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.founder-campus {
+  margin-top: var(--founder-gap);
+}
+
+.founder-campus img {
+  grid-area: 1 / 1;
+}
+
+.student-founder .founder-campus a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  color: var(--trace-iris-700);
+  font-weight: 700;
+}
+
+.founder-credit {
+  display: block;
+  margin-top: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.student-founder .founder-credit a,
+.student-founder .founder-campus a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.student-founder #young-innovators {
+  padding-top: var(--founder-gap);
+  border-top: 1px solid var(--border-light);
+}
+
+.founder-video video {
+  display: block;
+  max-height: 70vh;
+  background: var(--trace-ink);
+}
+
+.founder-video-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  color: var(--trace-iris-700);
+  background: var(--trace-iris-50);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}
+
+.founder-video form {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.founder-video input {
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .founder-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .founder-campus img {
+    grid-area: auto;
+  }
+}

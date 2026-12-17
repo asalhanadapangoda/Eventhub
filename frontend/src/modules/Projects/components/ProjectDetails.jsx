@@ -15,7 +15,15 @@ import {
   Calendar,
 } from 'lucide-react';
 import { DynamicIcon } from './IconMap';
-import { ExpertCityHero, ExpertCityOfferings } from './ExpertCityDetails';
+import { ProjectPhotoHero, ExpertCityOfferings } from './ExpertCityDetails';
+import { StudentFounderDetails } from './StudentFounderDetails';
+import { SpeakUpDetails } from './SpeakUpDetails';
+
+const projectSections = {
+  'expert-city': ExpertCityOfferings,
+  'student-founder': StudentFounderDetails,
+  'speakup-sri-lanka': SpeakUpDetails,
+};
 
 export function ProjectDetails({ project }) {
   const [modalMode, setModalMode] = useState(null); // 'contact' | 'learn' | 'apply' | null
@@ -45,7 +53,8 @@ export function ProjectDetails({ project }) {
     );
   }
 
-  const isExpertCity = project.slug === 'expert-city';
+  const ProjectSections = projectSections[project.slug];
+  const hasPhotoHero = Boolean(ProjectSections);
   const hasDetailBanner = Boolean(project.detailImage);
 
   const handleOpenContact = () => {
@@ -89,7 +98,7 @@ export function ProjectDetails({ project }) {
             <span>Back to Projects</span>
           </Link>
 
-          {!isExpertCity && (
+          {!hasPhotoHero && (
             <div className="details-meta-badges">
               <span className="status-pill blue">{project.statusLabel}</span>
               <span className="status-pill sky">{project.category}</span>
@@ -97,7 +106,7 @@ export function ProjectDetails({ project }) {
           )}
         </div>
 
-        {isExpertCity ? <ExpertCityHero project={project} /> : (
+        {hasPhotoHero ? <ProjectPhotoHero project={project} /> : (
           <>
             {/* 3. Project name and short introduction */}
             <section className="hero-intro-block">
@@ -308,7 +317,7 @@ export function ProjectDetails({ project }) {
           </section>
         )}
 
-        {isExpertCity ? <ExpertCityOfferings /> : (
+        {ProjectSections ? <ProjectSections project={project} /> : (
           <>
             {/* 5. What We Do section */}
             <section className="detail-section" aria-labelledby="what-we-do-heading">
@@ -371,7 +380,7 @@ export function ProjectDetails({ project }) {
           </>
         )}
 
-        {!isExpertCity && (
+        {!hasPhotoHero && (
           <section className="cta-banner" aria-labelledby="cta-heading">
             <div className="cta-copy">
               <h2 id="cta-heading" className="cta-title">

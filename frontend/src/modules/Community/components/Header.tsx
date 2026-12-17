@@ -1,8 +1,8 @@
 import React from 'react';
-import { TraceNavbar } from '../../Home/App';
+import { TraceNavbar } from '../../../common/TraceNavbar';
 
 export const Header: React.FC = () => {
-  return <TraceNavbar activeKey="community" fixed overlayHero />;
+  return <TraceNavbar activeKey="community" fixed />;
 };
 
 export default Header;

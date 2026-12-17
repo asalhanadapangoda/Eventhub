@@ -38,7 +38,14 @@ const ALLOWED_IMAGE_MIMES = new Set([
 ]);
 const ALLOWED_IMAGE_EXTS = /\.(jpe?g|png|webp|gif|avif)$/i;
 
-const buildUploadParams = () => {
+const buildUploadParams = (file) => {
+  if (file.mimetype.startsWith('video/')) {
+    return {
+      folder: 'eventhub_uploads/young-innovators',
+      resource_type: 'video',
+      allowed_formats: ['mp4', 'webm'],
+    };
+  }
   return {
     folder: 'eventhub_uploads',
     resource_type: 'image',
@@ -110,5 +117,18 @@ const upload = multer({
   fileFilter: imageFileFilter,
 });
 
-module.exports = { cloudinary, upload, isCloudinaryConfigured };
+const uploadVideo = multer({
+  storage,
+  limits: { fileSize: 100 * 1024 * 1024, files: 1, fields: 0 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if ((ext === '.mp4' && file.mimetype === 'video/mp4') ||
+        (ext === '.webm' && file.mimetype === 'video/webm')) {
+      return cb(null, true);
+    }
+    cb(new Error('Choose an MP4 or WebM video.'));
+  },
+});
+
+module.exports = { cloudinary, upload, uploadVideo, isCloudinaryConfigured };
 

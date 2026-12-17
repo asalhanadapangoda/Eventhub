@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { cachedFetchJson } from '../../../common/apiCache';
-import traceLogo from '../../../../../TRACE_Complete_Branding/assets/logos/svg/trace-logo-gradient.svg';
 import SiteFooter from '../../../common/SiteFooter';
 import FormattedText from './FormattedText';
 
@@ -346,21 +345,12 @@ export default function EventDetailsPage({
 
   return (
     <div className="event-details-page">
-      {/* Top Bar Header matching screenshot */}
-      <header className="details-header">
-        <div className="details-header-container">
-          <div className="brand-logo" style={{ display: 'flex', alignItems: 'center' }}>
-            <img src={traceLogo} alt="TRACE Sri Lanka" className="trace-logo-img" loading="lazy" decoding="async" />
-          </div>
-          <button className="btn-back-link" onClick={onBack}>
-            <i className="fa-solid fa-arrow-left"></i> Back to Events
-          </button>
-        </div>
-      </header>
-
       {/* Main Content Layout */}
       <main className="details-main-content">
         <div className="details-container">
+          <button className="btn-back-link" onClick={onBack}>
+            <i className="fa-solid fa-arrow-left"></i> Back to Events
+          </button>
           {/* If Registration Successful, render the exact confirmation view matching screenshot */}
           {isRegistered ? (
             <div className="success-page-container">

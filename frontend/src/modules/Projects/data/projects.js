@@ -4,15 +4,29 @@ import researchPlusImg from '../assets/research-plus.jpeg';
 import researchPlusVisionImg from '../assets/research-plus-vision.jpg';
 import breadCenterImg from '../assets/bread-center.jpeg';
 import theoryToTradeImg from '../assets/theory-to-trade.jpeg';
-import unicornsImg from '../assets/unicorns.jpeg';
+import studentFounderImg from '../assets/unicorns.jpeg';
 import speakupImg from '../assets/speakup-sri-lanka.jpeg';
 import expertCityBanner from '../assets/expert-city-banner.jpeg';
 import angelXBanner from '../assets/angel-x-banner.jpeg';
 import researchPlusBanner from '../assets/research-plus-banner.jpeg';
 import breadCenterBanner from '../assets/bread-center-banner.jpeg';
 import theoryToTradeBanner from '../assets/theory-to-trade-banner.jpeg';
-import unicornsBanner from '../assets/student-founder-banner.jpeg';
+import studentFounderBanner from '../assets/student-founder-banner.jpeg';
 import speakupBanner from '../assets/speak-up-sri-lanka-banner.jpeg';
+
+// Keep existing /projects/unicorn links and older CMS records working.
+export function projectSlug(slug) {
+  return slug === 'unicorn' ? 'student-founder' : slug;
+}
+
+export function mergeProjects(items) {
+  const bySlug = new Map(projects.map((project) => [project.slug, project]));
+  return items.map((item) => {
+    const base = bySlug.get(projectSlug(item.slug));
+    if (base?.slug === 'student-founder' || base?.slug === 'speakup-sri-lanka') return base;
+    return { ...base, ...item, image: item.image || base?.image };
+  });
+}
 
 export const projects = [
   {
@@ -818,134 +832,17 @@ export const projects = [
   },
   {
     id: 'unicorn',
-    slug: 'unicorn',
-    name: 'University Incubator Network for Startup',
-    shortDescription: 'University Incubator Network for Startups in Sri Lanka.',
-    category: 'Incubator Network',
-    statusLabel: 'National Network',
-    eyebrow: 'TRACE Campus Ecosystem • University Incubator Network',
-    image: unicornsImg,
-    detailImage: unicornsBanner,
-    imageFit: 'contain',
-    imageBg: '#FFFFFF',
-    intro:
-      'A connected University Incubator Network for Startups uniting campus entrepreneurship cells across Sri Lanka to nurture student-led ventures from ideation to investment.',
-    heroStats: [
-      { icon: 'Network', label: 'Coverage', value: 'Multi-University Grid' },
-      { icon: 'Rocket', label: 'Stage', value: 'Ideation to Pre-Seed' },
-      { icon: 'Lightbulb', label: 'Ventures', value: 'Student-Led Startups' },
-    ],
+    slug: 'student-founder',
+    name: 'Student Founder',
+    shortDescription: 'Helping school and university students turn their ideas into prototypes and startups.',
+    category: 'Student Entrepreneurship',
+    image: studentFounderImg,
+    detailImage: studentFounderBanner,
     about: {
-      title: 'Unlocking Campus-Born Innovation',
+      title: 'About Student Founder',
       paragraphs: [
-        'Unicorn (University Incubator Network for Startups) connects university incubators, innovation clubs, and student founders across Sri Lanka into one shared national acceleration backbone.',
-        'Instead of isolated campus initiatives reinventing playbooks, Unicorn provides shared venture curricula, cross-university founder matchmaking, seed demo days, and direct progression pathways into TRACE Expert City and Angel X.',
-      ],
-    },
-    whatWeDo: [
-      {
-        icon: 'Network',
-        title: 'Inter-University Hub Linking',
-        description:
-          'Connecting technical, business, and design faculties across campuses so student founders build balanced founding teams.',
-      },
-      {
-        icon: 'Lightbulb',
-        title: 'Zero-to-One Venture Bootcamps',
-        description:
-          'Practical workshops on customer discovery, lean validation, MVP building, and unit economics for first-time founders.',
-      },
-      {
-        icon: 'Users',
-        title: 'Alumni & Founder Mentorship',
-        description:
-          'Pairing student teams with successful startup founders and TRACE ecosystem operators for weekly office hours.',
-      },
-      {
-        icon: 'Rocket',
-        title: 'National Demo Day Pipeline',
-        description:
-          'Elevating top campus startups onto national stages with micro-grants, cloud credits, and investor introductions.',
-      },
-    ],
-    keyFeatures: [
-      {
-        icon: 'Layers',
-        title: 'Standardized Playbooks',
-        description:
-          'Shared incubation toolkits, legal templates, and cohort milestones for every partner university hub.',
-      },
-      {
-        icon: 'Sparkles',
-        title: 'Cross-Campus Co-Founding',
-        description:
-          'Matching engineering builders with business, design, and domain specialists from sister campuses.',
-      },
-      {
-        icon: 'Wallet',
-        title: 'Micro-Grants & Perks',
-        description:
-          'Prototype stipends, software credits, and co-working passes at TRACE Expert City.',
-      },
-      {
-        icon: 'TrendingUp',
-        title: 'Angel X Fast-Track',
-        description:
-          'Top graduating student ventures receive direct pitch pathways to the Angel X investor network.',
-      },
-    ],
-    targetAudience: [
-      {
-        number: '01',
-        title: 'Student Entrepreneurs',
-        description:
-          'Undergraduates and postgraduates turning hackathon concepts and thesis projects into viable startups.',
-        tag: 'Campus Founders',
-      },
-      {
-        number: '02',
-        title: 'University Incubators',
-        description:
-          'Campus entrepreneurship centres seeking national connectivity, mentor access, and shared resources.',
-        tag: 'Hub Partners',
-      },
-      {
-        number: '03',
-        title: 'Student Builders & Designers',
-        description:
-          'Technical and creative talent eager to join high-energy early-stage founding teams.',
-        tag: 'Co-Founder Match',
-      },
-      {
-        number: '04',
-        title: 'Ecosystem Sponsors',
-        description:
-          'Corporates and technology providers backing the next generation of Sri Lankan startup builders.',
-        tag: 'Youth Innovation',
-      },
-    ],
-    impact: {
-      title: 'Building Tomorrow’s Category Leaders',
-      subtitle:
-        'Empowering student innovators nationwide with the networks, skills, and launchpad to build enduring companies.',
-      metrics: [
-        { value: '14+', label: 'Partner University Hubs' },
-        { value: '110+', label: 'Student Startups Incubated' },
-      ],
-      progressLabel: 'Annual Cohort Growth',
-      progressValue: 84,
-    },
-    cta: {
-      title: 'Connect your campus to the Unicorn Network',
-      description:
-        'Launch an incubator chapter, mentor student founders, or apply with your campus startup team.',
-      email: 'unicorn@tracesrilanka.org',
-      learnMoreSummary:
-        'Unicorn unites university innovation hubs under a shared national framework powered by TRACE Sri Lanka.',
-      highlights: [
-        'Cross-campus hackathons and founder-matching summits',
-        'Co-working access and prototyping support for student teams',
-        'Seamless graduation pathway into TRACE and Angel X',
+        'The Student Founder initiative aims to inspire, encourage, and empower the next generation of innovators and entrepreneurs. It focuses on supporting teenagers, school students, and university students who are passionate about innovation by nurturing their creativity, developing their potential, and connecting them with the TRACE ecosystem to bring their innovative ideas to life.',
+        'The initiative also encourages and empowers Sri Lankan students who aspire to become entrepreneurs by providing the necessary guidance, support, and opportunities to transform their ideas into meaningful business ventures and take their first steps towards launching their own startups.',
       ],
     },
   },
@@ -953,134 +850,47 @@ export const projects = [
     id: 'speakup-sri-lanka',
     slug: 'speakup-sri-lanka',
     name: 'SpeakUp Sri Lanka (SHED)',
-    shortDescription: 'Platform to connect professionals and policy lobbying.',
-    category: 'Policy lobbiying',
-    statusLabel: 'Advocacy Platform',
-    eyebrow: 'TRACE Civic Tech Platform • Citizen Voice & Policy Action',
+    shortDescription: 'Experts and the public work together to recommend practical policy changes in Sri Lanka.',
+    category: 'Policy Lobbying',
     image: speakupImg,
     detailImage: speakupBanner,
-    imageFit: 'contain',
-    imageBg: '#F8F8F8',
-    intro:
-      'SpeakUp Sri Lanka empowers citizens to create petitions, gather verified public support, and connect directly with relevant authorities to drive meaningful change across Sri Lanka.',
-    heroStats: [
-      { icon: 'ShieldCheck', label: 'Trust & Integrity', value: 'Verified Signatures' },
-      { icon: 'BarChart3', label: 'Transparency', value: 'Real-Time Progress' },
-      { icon: 'Landmark', label: 'Action', value: 'Direct Authority Links' },
-    ],
     about: {
-      title: 'SpeakUp Sri Lanka',
+      title: 'About SpeakUp Sri Lanka',
       paragraphs: [
-        'SpeakUp Sri Lanka empowers citizens to create petitions, gather verified public support, and connect directly with relevant authorities.',
-        'With real-time progress tracking, secure signature verification, and a mobile-first experience, the platform makes civic participation simple, transparent, and accessible—helping communities drive meaningful change across Sri Lanka.',
+        'SpeakUp Sri Lanka is a platform that connects experts and professionals across specific domains to identify key challenges and collaboratively develop practical, implementable solutions. Through quarterly SHED discussions, participants exchange knowledge, share professional insights, and formulate actionable policy recommendations. These recommendations are published for public feedback and refined into final reports. Through a structured policy lobbying process, SpeakUp Sri Lanka engages with relevant policymakers and decision-makers to influence meaningful policy changes and address sector-specific challenges across Sri Lanka.',
       ],
     },
     whatWeDo: [
       {
+        title: 'Connect experts',
+        icon: 'Users',
+        accent: 'violet',
+        description: 'Every quarter, we bring experts and professionals in the same field together at The SHED.',
+      },
+      {
+        title: 'Explore solutions',
+        icon: 'Lightbulb',
+        accent: 'gold',
+        description: 'We discuss what causes each problem and which solutions people can put into practice.',
+      },
+      {
+        title: 'Draft a report',
         icon: 'FileText',
-        title: 'Citizen Petition Creation',
-        description:
-          'Enabling individuals and community groups to launch clear, structured petitions around civic, policy, and local priorities.',
+        accent: 'blue',
+        description: 'We explain the problem, recommend policy changes and outline how they could work.',
       },
       {
-        icon: 'ShieldCheck',
-        title: 'Verified Public Support',
-        description:
-          'Using secure signature verification so every petition reflects genuine, credible community backing.',
-      },
-      {
-        icon: 'Landmark',
-        title: 'Direct Authority Connection',
-        description:
-          'Routing verified petitions and collective feedback directly to relevant decision-makers, ministries, and public authorities.',
-      },
-      {
-        icon: 'BarChart3',
-        title: 'Transparent Progress Tracking',
-        description:
-          'Providing real-time signature milestones, status updates, and response visibility for full public accountability.',
-      },
-    ],
-    keyFeatures: [
-      {
-        icon: 'ShieldCheck',
-        title: 'Secure Verification',
-        description:
-          'Robust signature verification safeguards petition authenticity and prevents duplicate or automated entries.',
-      },
-      {
-        icon: 'BarChart3',
-        title: 'Real-Time Tracking',
-        description:
-          'Live progress indicators showing signature counts, authority reviews, and resolution milestones.',
-      },
-      {
-        icon: 'Zap',
-        title: 'Mobile-First Experience',
-        description:
-          'Fast, lightweight design making civic participation effortless from any smartphone across Sri Lanka.',
-      },
-      {
+        title: 'Invite public feedback',
         icon: 'MessageSquare',
-        title: 'Transparent Dialogue',
-        description:
-          'Clear status timelines connecting citizens, professionals, and relevant authorities in one place.',
+        accent: 'teal',
+        description: 'We publish the draft so anyone can share an opinion, suggest changes or propose alternatives.',
+      },
+      {
+        title: 'Present the final report',
+        icon: 'Landmark',
+        accent: 'rose',
+        description: 'We incorporate public feedback and present the final recommendations to Sri Lankan policymakers.',
       },
     ],
-    targetAudience: [
-      {
-        number: '01',
-        title: 'Citizens & Communities',
-        description:
-          'Everyday Sri Lankans raising local or national issues and mobilizing verified public support.',
-        tag: 'Civic Voice',
-      },
-      {
-        number: '02',
-        title: 'Professionals & Advocates',
-        description:
-          'Domain experts and civic groups championing transparent, solution-oriented policy reform.',
-        tag: 'Policy Advocacy',
-      },
-      {
-        number: '03',
-        title: 'Relevant Authorities',
-        description:
-          'Public institutions and policy makers receiving verified citizen priorities and responding transparently.',
-        tag: 'Direct Action',
-      },
-      {
-        number: '04',
-        title: 'Youth & Civil Society',
-        description:
-          'Student organizations and community networks driving constructive, accessible civic participation.',
-        tag: 'Community Impact',
-      },
-    ],
-    impact: {
-      title: 'Simple, Transparent Civic Participation',
-      subtitle:
-        'Making verified petitions, real-time tracking, and constructive engagement with authorities accessible nationwide.',
-      metrics: [
-        { value: '100%', label: 'Verified Signature Flow' },
-        { value: 'Mobile-First', label: 'Island-Wide Accessibility' },
-      ],
-      progressLabel: 'Platform Transparency & Verification',
-      progressValue: 95,
-    },
-    cta: {
-      title: 'Drive meaningful change with SpeakUp Sri Lanka',
-      description:
-        'Start a community initiative, connect with civic working groups, or collaborate with TRACE Sri Lanka on public engagement.',
-      email: 'speakup@tracesrilanka.org',
-      learnMoreSummary:
-        'SpeakUp Sri Lanka empowers citizens to create petitions, gather verified public support, and connect directly with relevant authorities through a mobile-first, transparent platform.',
-      highlights: [
-        'Create petitions and mobilize verified public support effortlessly',
-        'Real-time progress tracking and secure signature verification',
-        'Direct, transparent pathways connecting communities with relevant authorities',
-      ],
-    },
   },
 ];
-

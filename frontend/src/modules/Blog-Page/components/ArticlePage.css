@@ -1,0 +1,197 @@
+.blog-article {
+  min-height: 100vh;
+  padding-top: var(--trace-navbar-offset);
+  font-family: var(--font-body);
+  color: var(--trace-ink);
+  background: var(--trace-white);
+  overflow-wrap: anywhere;
+}
+
+.article-width {
+  width: min(100% - 40px, 900px);
+  margin-inline: auto;
+}
+
+.article-cover {
+  position: relative;
+  isolation: isolate;
+  background: var(--trace-grad-dark);
+  color: var(--trace-white);
+}
+
+.article-cover .article-width {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: clamp(280px, 46svh, 440px);
+  padding-block: clamp(20px, 4svh, 36px);
+}
+
+.article-cover .article-back {
+  margin-bottom: auto;
+  color: var(--trace-white);
+}
+
+.article-cover-photo,
+.article-cover::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.article-cover::before {
+  content: '';
+  z-index: -1;
+  background: var(--trace-grad-dark);
+  opacity: 0.72;
+}
+
+.article-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../../../../../TRACE_Complete_Branding/assets/logos/svg/trace-hologram.svg') right -100px bottom -100px / 410px auto no-repeat;
+  opacity: 0.16;
+}
+
+.article-back,
+.article-end a,
+.article-meta > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.article-back,
+.article-end a {
+  color: var(--trace-royal);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.article-back:hover,
+.article-end a:hover {
+  text-decoration: underline;
+}
+
+.article-category {
+  width: fit-content;
+  margin: 28px 0 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--trace-royal);
+  color: var(--trace-aanamalu);
+  text-transform: uppercase;
+  font: 700 12px/1.2 var(--font-display);
+  letter-spacing: 0.12em;
+}
+
+.article-cover h1 {
+  color: var(--trace-white);
+  font: 700 clamp(28px, 3.6vw, 40px)/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.article-info,
+.article-meta,
+.article-share,
+.article-end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.article-info {
+  justify-content: space-between;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--trace-slate-200);
+}
+
+.article-meta {
+  font: 500 12px/1.4 var(--font-body);
+  color: var(--trace-slate-700);
+}
+
+.article-meta > :first-child {
+  font-weight: 600;
+  color: var(--trace-ink);
+}
+
+.article-meta svg {
+  width: 16px;
+  height: 16px;
+  color: var(--trace-iris);
+  flex: none;
+}
+
+.article-share {
+  gap: 8px;
+  color: var(--trace-slate-700);
+  font-size: 12px;
+}
+
+.article-share small:empty { display: none; }
+
+.article-share span {
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-right: 8px;
+  letter-spacing: 0.04em;
+}
+
+.article-share :is(button, a) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--trace-royal);
+  background-color: var(--trace-royal-50);
+}
+
+.article-share :is(a, button):hover {
+  background-color: var(--trace-iris);
+  color: var(--trace-white);
+}
+.article-share svg { width: 17px; height: 17px; }
+
+.article-body {
+  padding-block: clamp(20px, 3svh, 32px) 48px;
+  font: 400 clamp(16px, 1.3vw, 18px)/1.6 var(--font-body);
+  color: var(--trace-slate-700);
+}
+
+.article-body > * + * { margin-top: 1.2em; }
+.article-body strong { color: var(--trace-ink); }
+.article-body :is(h2, h3, h4) {
+  color: var(--trace-royal);
+  font: 600 20px/1.3 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.article-body h2 { font-size: clamp(22px, 2.5vw, 28px); line-height: 1.25; }
+.article-body :is(h2, h3, h4) strong { color: inherit; font-weight: inherit; }
+.article-body :is(ul, ol) { padding-left: 1.4em; list-style: revert; }
+.article-body a { color: var(--trace-iris-700); text-decoration: underline; }
+.article-body pre { overflow-x: auto; }
+.article-body img { max-height: 50svh; margin-inline: auto; border-radius: var(--radius-md); }
+
+.article-end {
+  justify-content: space-between;
+  border-top: 1px solid var(--trace-slate-200);
+  padding: 32px 0 64px;
+}
+
+.article-message {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 20vh 24px;
+  text-align: center;
+}

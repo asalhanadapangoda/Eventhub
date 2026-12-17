@@ -1,0 +1,229 @@
+.speakup-details {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+
+.projects-app .speakup-details h2 {
+  margin-bottom: 1.4rem;
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  line-height: 1.15;
+}
+
+.speakup-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.speakup-steps li,
+.shed-event,
+.speakup-report {
+  background: var(--bg-surface);
+  border: 1px solid var(--trace-iris-100);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.speakup-steps li {
+  padding: 1.25rem;
+}
+
+.speakup-steps li > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--trace-slate-500);
+  font: 600 1rem/1 var(--font-display);
+}
+
+.projects-app .speakup-steps h3 {
+  font-size: 1.12rem;
+  margin: 1rem 0 0.5rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+@media (min-width: 1081px) {
+  .speakup-steps li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
+.speakup-details p {
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.shed-listings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.shed-listings section {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.shed-listings h3 {
+  font-size: 1.35rem;
+}
+
+.shed-event {
+  display: flex;
+  gap: 1.25rem;
+  padding: 1.1rem;
+  align-items: center;
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.shed-event:is(:hover, :focus-visible) {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--trace-iris-300);
+}
+
+.shed-event img {
+  width: 38%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.shed-event-copy {
+  display: grid;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.shed-event-copy h4 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.shed-event-copy :is(time, p, span) {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  color: var(--trace-iris-700);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.shed-event-copy p {
+  align-items: flex-start;
+  color: var(--text-secondary);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.shed-event-copy p svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.speakup-report {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: linear-gradient(115deg, var(--trace-iris-50), var(--trace-white) 75%);
+}
+
+.speakup-report > div:first-child {
+  flex: 1 1 24rem;
+}
+
+.projects-app .speakup-report h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin-bottom: 0.75rem;
+}
+
+.speakup-actions,
+.speakup-editor form,
+.speakup-editor label {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.projects-app .speakup-actions :is(a, button) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.projects-app .speakup-actions .btn-primary {
+  color: white;
+  background: var(--trace-gradient);
+  border: 0;
+}
+
+.speakup-editor {
+  font-size: 0.9rem;
+}
+
+.speakup-editor summary {
+  cursor: pointer;
+  color: var(--trace-iris-700);
+  font-weight: 700;
+}
+
+.speakup-editor form {
+  margin-top: 1rem;
+}
+
+.speakup-editor input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--border-hover);
+  border-radius: 0.5rem;
+}
+
+@media (max-width: 1080px) {
+  .speakup-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .speakup-steps li:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .shed-listings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shed-event img {
+    max-width: 14rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .speakup-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shed-event {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shed-event img {
+    max-width: none;
+    width: 100%;
+  }
+}

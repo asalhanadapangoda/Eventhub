@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ProjectHeader } from '../components/ProjectHeader';
 import { ProjectCard } from '../components/ProjectCard';
-import { projects as staticProjects } from '../data/projects';
+import { projects as staticProjects, mergeProjects } from '../data/projects';
 import { cachedFetchJson } from '../../../common/apiCache';
 
 export function Home() {
@@ -14,16 +14,7 @@ export function Home() {
     cachedFetchJson('/api/settings/content/projects', { ttlMs: 120000 })
       .then((res) => {
         if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-          const staticBySlug = new Map(staticProjects.map((p) => [p.slug, p]));
-          const merged = res.data.map((item) => {
-            const base = staticBySlug.get(item.slug) || {};
-            return {
-              ...base,
-              ...item,
-              image: item.image || base.image,
-            };
-          });
-          setProjectsList(merged);
+          setProjectsList(mergeProjects(res.data));
         }
       })
       .catch(() => {});

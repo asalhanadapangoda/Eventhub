@@ -1,45 +1,41 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { cachedFetchJson } from '../../common/apiCache';
-import { DEFAULT_BLOG_FALLBACK_IMAGE, FALLBACK_BLOGS, formatBlogDate } from '../Blog-Page/data/blogData';
-
-const PRIME_MINISTER_VISIT = {
-  label: 'Prime Minister Visit',
-  title: 'Dr. Harini Amarasuriya launched NIBM NEO Ventures at TRACE Expert City.',
-  href: 'https://www.nibm.ac.lk/blog/opening-ceremony-of-the-neo-ventures-hub',
-  publishedDate: '2025-08-28',
-  images: ['https://ceylontoday.lk/wp-content/uploads/2025/09/4-1-NIBM-696x465.jpg'],
-  photoCredit: 'Ceylon Today',
-  photoSource: 'https://ceylontoday.lk/2025/09/01/nibm-launches-startup-accelerator-at-trace-expert-city/',
-};
-
-const BLOG_VISITS = [
-  { label: 'German Parliamentary Delegation', slug: 'trace-welcomes-german-parliamentary-delegation' },
-  { label: 'Asian Development Bank Delegation', slug: 'trace-sri-lanka-showcases-innovation-ecosystem-adb-delegation' },
-  { label: 'World Bank Group Visit', slug: 'trace-sri-lanka-welcomes-the-world-bank-group' },
-  { label: 'C-CAMP Delegation', slug: 'c-camp-delegation-visits-trace-sri-lanka' },
-];
+import { articleHref, DEFAULT_BLOG_FALLBACK_IMAGE, formatBlogDate } from '../Blog-Page/data/blogData';
 
 export default function DelegationVisitsSection() {
-  const [blogs, setBlogs] = useState(FALLBACK_BLOGS);
+  const [visits, setVisits] = useState([]);
 
   useEffect(() => {
     let active = true;
-    cachedFetchJson('/api/blogs', { ttlMs: 30000 })
-      .then((result) => {
-        if (active && result?.success && Array.isArray(result.data) && result.data.length > 0) {
-          setBlogs(result.data);
+    Promise.all([
+      cachedFetchJson('/api/settings/content/home-delegation-visits').catch(() => null),
+      cachedFetchJson('/api/blogs?category=Delegation%20Visit', { bustCache: true }).catch(() => null),
+    ])
+      .then(([settings, result]) => {
+        if (!active) return;
+        const { externalVisit, articles = [] } = settings?.data || {};
+        const blogs = result?.success && Array.isArray(result.data) ? result.data : [];
+        const visible = new Map(blogs.filter(blog => blog.showOnHome !== false).map(blog => [blog.slug, blog]));
+        const cards = externalVisit ? [externalVisit] : [];
+
+        // Preserve the Home order independently of the blog's date and featured sorting.
+        for (const { slug, label } of articles) {
+          const blog = visible.get(slug);
+          if (!blog) continue;
+          cards.push({ ...blog, label, href: articleHref(blog) });
+          visible.delete(slug);
         }
+        for (const blog of visible.values()) {
+          cards.push({ ...blog, label: blog.title, href: articleHref(blog) });
+        }
+        setVisits(cards.slice(0, 6));
       })
       .catch(() => {});
     return () => { active = false; };
   }, []);
 
-  const visits = [PRIME_MINISTER_VISIT, ...BLOG_VISITS.flatMap(({ label, slug }) => {
-    const article = blogs.find((blog) => blog.slug === slug)
-      ?? FALLBACK_BLOGS.find((blog) => blog.slug === slug);
-    return article ? [{ ...article, label, href: `/blog?article=${encodeURIComponent(slug)}` }] : [];
-  })];
+  if (!visits.length) return null;
 
   return (
     <section className="home-delegation-visits" aria-labelledby="delegation-visits-title">
@@ -50,7 +46,7 @@ export default function DelegationVisitsSection() {
 
         <div className="home-photo-grid">
           {visits.map(({ label, title, images, publishedDate, href, photoCredit, photoSource }) => (
-            <article className="home-photo-card delegation-visit-card" key={label}>
+            <article className="home-photo-card delegation-visit-card" key={href}>
               <img
                 src={images?.[0] || DEFAULT_BLOG_FALLBACK_IMAGE}
                 alt=""
@@ -67,7 +63,7 @@ export default function DelegationVisitsSection() {
                 <div>
                   {publishedDate && <time dateTime={publishedDate}>{formatBlogDate(publishedDate)}</time>}
                   <h3>{label}</h3>
-                  <p>{title}</p>
+                  {title !== label && <p>{title}</p>}
                   {photoSource && <a className="visit-photo-credit" href={photoSource}>Event photo by {photoCredit}</a>}
                 </div>
                 <a className="btn p" href={href} aria-label={`Read about the ${label}`}>

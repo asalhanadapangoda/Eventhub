@@ -18,6 +18,7 @@ import { seedData } from './utils/seeder.js';
 const router = express.Router();
 
 let isAcademySeeded = false;
+let seedingPromise = null;
 
 export const seedAcademyIfNeeded = async () => {
   if (isAcademySeeded || mongoose.connection.readyState !== 1) return;

@@ -1,168 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PILLARS_DATA } from '../About-Us/data/aboutData';
 import SiteFooter from '../../common/SiteFooter';
-import { CONTACT_HREF } from '../../common/navigation';
+import { TraceNavbar } from '../../common/TraceNavbar';
 import GlobalInnovationSection from './GlobalInnovationSection';
 import DelegationVisitsSection from './DelegationVisitsSection';
 import SpacesNetworkSection from './SpacesNetworkSection';
-import traceLogo from '../../../../TRACE_Complete_Branding/assets/logos/svg/trace-logo-gradient.svg';
-import traceLogoWhite from '../../../../TRACE_Complete_Branding/assets/logos/svg/trace-logo-white.svg';
 import './index.css';
-
-const NAV_LINKS = [
-  { key: 'home', label: 'Home', href: '/home' },
-  { key: 'about', label: 'About', href: '/about' },
-  { key: 'projects', label: 'Projects', href: '/projects' },
-  { key: 'academy', label: 'Innovation Academy', href: '/innovation-academy' },
-  { key: 'events', label: 'Events', href: '/events' },
-  { key: 'spaces', label: 'Spaces', href: '/spaces' },
-  { key: 'community', label: 'Community', href: '/community' },
-  { key: 'blog', label: 'Blog', href: '/blog' },
-];
-
-export function TraceNavbar({
-  activeKey = 'home',
-  fixed = false,
-  overlayHero = false,
-  showContact = true,
-  actions = [],
-  headerActions = [],
-  onNavigate,
-}) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const actionsRef = useRef(null);
-
-  useEffect(() => {
-    if (!overlayHero) return;
-
-    const handleScroll = () => setScrolled(window.scrollY > 40);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [overlayHero]);
-
-  const overHero = overlayHero && !scrolled && !menuOpen;
-
-  const closeMenus = () => {
-    setMenuOpen(false);
-    actionsRef.current?.removeAttribute('open');
-  };
-
-  return (
-    <header
-      className={`trace-header${fixed ? ' trace-header-fixed' : ''}`}
-      data-over-hero={overHero ? '' : undefined}
-      data-header-actions={headerActions.length > 0 ? '' : undefined}
-      id="top"
-    >
-      <div className="nav nav-wrap">
-        <a className="logo" href="/home">
-          <img src={overHero ? traceLogoWhite : traceLogo} alt="TRACE Sri Lanka" />
-        </a>
-        <button
-          type="button"
-          className="burger"
-          aria-label="Menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-        <nav aria-label="Main navigation" className={menuOpen ? 'open' : ''}>
-          <ul>
-            {NAV_LINKS.map((link) => {
-              const isCurrent = link.key === activeKey;
-              const hasActions = isCurrent && actions.length > 0;
-              return (
-                <li key={link.key} className={hasActions ? 'trace-nav-with-actions' : undefined}>
-                  <a
-                    href={link.href}
-                    className={isCurrent ? 'active' : undefined}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    onClick={(event) => {
-                      closeMenus();
-                      onNavigate?.(event, link.key);
-                    }}
-                  >
-                    {link.label}
-                  </a>
-                  {hasActions && (
-                    <details
-                      className="trace-nav-actions"
-                      ref={actionsRef}
-                      onBlur={(event) => {
-                        if (!event.currentTarget.contains(event.relatedTarget)) {
-                          event.currentTarget.removeAttribute('open');
-                        }
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Escape') {
-                          event.currentTarget.removeAttribute('open');
-                          event.currentTarget.querySelector('summary')?.focus();
-                        }
-                      }}
-                    >
-                      <summary aria-label={`${link.label} options`}>
-                        <ChevronDown size={14} aria-hidden="true" />
-                      </summary>
-                      <div className="trace-nav-actions-panel">
-                        {actions.map(({ label, onClick }) => (
-                          <button
-                            key={label}
-                            type="button"
-                            onClick={() => {
-                              closeMenus();
-                              onClick();
-                            }}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </details>
-                  )}
-                </li>
-              );
-            })}
-            {showContact && (
-              <li className="mobile-only-contact">
-                <a href={CONTACT_HREF} className="nav-contact-btn" aria-current={activeKey === 'contact' ? 'page' : undefined} onClick={closeMenus}>
-                  Contact
-                </a>
-              </li>
-            )}
-          </ul>
-        </nav>
-        {showContact && (
-          <a href={CONTACT_HREF} className="nav-contact-btn desktop-only-contact" aria-current={activeKey === 'contact' ? 'page' : undefined} onClick={closeMenus}>
-            Contact
-          </a>
-        )}
-        {headerActions.length > 0 && (
-          <div className="trace-nav-header-actions" role="group" aria-label="Account">
-            {headerActions.map(({ label, onClick, primary }) => (
-              <button
-                key={label}
-                type="button"
-                className={primary ? 'trace-nav-primary-action' : undefined}
-                onClick={() => {
-                  closeMenus();
-                  onClick();
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </header>
-  );
-}
 
 const STATS = [
   {
@@ -187,9 +31,9 @@ const STATS = [
     icon: 'M12 3c3 2 5 5 5 9l-2 3H9l-2-3c0-4 2-7 5-9zM9 18l-2 3M15 18l2 3M12 9v.01',
   },
   {
-    n: 700,
-    suffix: '+',
-    label: 'Researches',
+    n: 750,
+    suffix: '',
+    label: 'Research Studies',
     icon: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M8 15h8',
   },
   {
@@ -199,7 +43,7 @@ const STATS = [
     icon: 'M4 21V7l8-4 8 4v14M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01',
   },
   {
-    n: 60,
+    n: 75,
     suffix: '+',
     label: 'Ecosystem Partners',
     icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
@@ -213,7 +57,7 @@ const STATS = [
   {
     n: 28,
     suffix: '',
-    label: 'Connected Universities',
+    label: 'University Partners',
     icon: 'M22 10l-10-5-10 5 10 5 10-5zM6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5',
   },
   {
@@ -306,7 +150,7 @@ export default function App() {
 
   return (
     <div className="home-page" ref={rootRef}>
-      <TraceNavbar activeKey="home" fixed overlayHero />
+      <TraceNavbar activeKey="home" fixed />
 
       <main id="home">
         <section className="hero">

@@ -1,16 +1,17 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { expertCityOfferings } from '../data/expertCityOfferings';
 import { DynamicIcon } from './IconMap';
+import { ProjectJumpLinks } from './ProjectJumpLinks';
 import './ExpertCityDetails.css';
 
-export function ExpertCityHero({ project }) {
+export function ProjectPhotoHero({ project }) {
   return (
     <h1 className="expert-city-hero">
       <img
         className="expert-city-hero-photo"
         src={project.detailImage || project.image}
-        alt="TRACE Expert City"
+        alt={project.slug === 'expert-city' ? 'TRACE Expert City' : project.name}
         decoding="async"
         fetchPriority="high"
       />
@@ -18,12 +19,19 @@ export function ExpertCityHero({ project }) {
   );
 }
 
-function OfferingCard({ item: { name, description, href } }) {
+function OfferingCard({ item: { name, description, href, image, imageFit } }) {
   const Card = href ? 'a' : 'article';
 
   return (
     <Card className="expert-city-offering" href={href}>
-      <div className="expert-city-offering-media" aria-hidden="true" />
+      <img
+        className="expert-city-offering-media"
+        src={image}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        style={{ objectFit: imageFit }}
+      />
       <div className="expert-city-offering-copy">
         <h4>{name}{href && <ArrowUpRight size={17} aria-hidden="true" />}</h4>
         <p>{description}</p>
@@ -37,22 +45,14 @@ export function ExpertCityOfferings() {
     <section className="expert-city-directory" id="expert-city-offerings" aria-labelledby="expert-city-offerings-title" tabIndex={-1}>
       <header className="expert-city-directory-header">
         <h2 id="expert-city-offerings-title">Experience at TRACE Expert City</h2>
-        <nav className="expert-city-jump-links" aria-label="Explore Expert City services">
-          {expertCityOfferings.map(({ id, title, icon }) => (
-            <a href={`#${id}`} key={id}>
-              <span className="expert-city-jump-icon"><DynamicIcon name={icon} size={19} /></span>
-              <span>{title}</span>
-              <ArrowDown className="expert-city-jump-arrow" size={16} aria-hidden="true" />
-            </a>
-          ))}
-        </nav>
+        <ProjectJumpLinks label="Explore Expert City services" links={expertCityOfferings} />
       </header>
 
       <div className="expert-city-groups">
-        {expertCityOfferings.map(({ id, title, icon, items }) => (
+        {expertCityOfferings.map(({ id, title, icon, accent, items }) => (
           <section className="expert-city-group" id={id} aria-labelledby={`${id}-title`} tabIndex={-1} key={id}>
             <header>
-              <span className="expert-city-icon"><DynamicIcon name={icon} size={23} /></span>
+              <span className="project-jump-icon" data-accent={accent}><DynamicIcon name={icon} size={23} /></span>
               <h3 id={`${id}-title`}>{title}</h3>
             </header>
             <div className="expert-city-offerings">

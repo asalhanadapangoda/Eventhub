@@ -1,0 +1,287 @@
+/* Shared navigation */
+.trace-header {
+  background: var(--trace-white);
+  color: var(--trace-ink);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 1001;
+  width: 100%;
+  border-bottom: 1px solid rgb(255 255 255 / 58%);
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.trace-header *,
+.trace-header *::before,
+.trace-header *::after {
+  box-sizing: border-box;
+}
+
+.trace-header :is(.logo, .nav-contact-btn, nav a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.trace-header .nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: var(--trace-navbar-height);
+}
+
+.trace-header .nav-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.academy-app .trace-header {
+  z-index: 50;
+}
+
+.trace-nav-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.trace-header .desktop-only-contact {
+  margin-left: auto;
+}
+
+.trace-header nav {
+  margin-left: auto;
+}
+
+.trace-header .nav-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 10px;
+  background: var(--trace-iris);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--trace-iris) 24%, transparent);
+}
+
+.trace-header .nav-contact-btn:hover {
+  background: var(--trace-iris-700);
+  color: #fff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--trace-iris) 32%, transparent);
+}
+
+.trace-header .mobile-only-contact {
+  display: none;
+}
+
+.trace-header .logo {
+  flex-shrink: 0;
+}
+
+.trace-header .logo img {
+  width: var(--trace-navbar-logo-width);
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.trace-header nav ul {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.trace-header nav a {
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--trace-ink);
+  padding: 8px 0;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+
+.trace-header nav a:is(:hover, .active) {
+  color: color-mix(in srgb, var(--trace-iris-900) 30%, var(--trace-ink));
+}
+
+.trace-header nav a.active {
+  border-bottom-color: var(--trace-iris);
+  font-weight: 600;
+}
+
+.trace-header .burger {
+  display: none;
+  background: none;
+  border: 0;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.trace-header .burger span {
+  display: block;
+  height: 1.5px;
+  background: var(--trace-ink);
+  margin: 7px 8px;
+}
+
+.trace-header.trace-header-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+.trace-header .trace-nav-with-actions {
+  position: relative;
+}
+
+.trace-header .trace-nav-actions summary {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 100%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--trace-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.trace-header .trace-nav-actions summary::-webkit-details-marker {
+  display: none;
+}
+
+.trace-header .trace-nav-actions[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.trace-header .trace-nav-actions-panel {
+  position: absolute;
+  top: calc(100% + 18px);
+  inset-inline-start: 0;
+  min-width: 200px;
+  max-height: 75dvh;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--trace-iris-100);
+  border-radius: 12px;
+  background: var(--trace-white);
+  box-shadow: 0 12px 28px rgb(11 13 31 / 14%);
+}
+
+.trace-header .trace-nav-actions-panel button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--trace-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.trace-header .trace-nav-actions-panel button:is(:hover, :focus-visible) {
+  background: var(--trace-iris-50);
+  color: var(--trace-iris-700);
+}
+
+@media (max-width: 1160px) {
+  .trace-header nav ul {
+    gap: 22px;
+  }
+  .trace-header .nav-wrap:has(.trace-nav-account) {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+  .trace-header .nav-wrap:has(.trace-nav-account) nav ul {
+    gap: 16px;
+  }
+  .trace-header .trace-nav-with-actions {
+    margin-inline-end: 4px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .trace-header .burger {
+    display: block;
+    order: 1;
+    flex-shrink: 0;
+  }
+  .trace-nav-account {
+    margin-left: auto;
+    position: static;
+  }
+  .trace-nav-account > div > .absolute {
+    right: 1rem;
+  }
+  .trace-header .nav-wrap:has(.trace-nav-account) nav ul {
+    gap: 6px;
+  }
+  .trace-header .desktop-only-contact {
+    display: none;
+  }
+  .trace-header .mobile-only-contact {
+    display: block;
+    margin-top: 8px;
+  }
+  .trace-header nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--trace-navbar-height);
+    max-height: calc(100dvh - var(--trace-navbar-height) - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    background: var(--trace-white);
+    border-bottom: 1px solid rgb(255 255 255 / 58%);
+    display: none;
+    padding: 10px 28px 22px;
+  }
+  .trace-header nav.open {
+    display: block;
+  }
+  .trace-header nav ul {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .trace-header nav a {
+    display: inline-block;
+    font-size: 17px;
+  }
+  .trace-header nav .nav-contact-btn {
+    padding: 10px 22px;
+  }
+  .trace-header .trace-nav-actions summary {
+    top: 0;
+    inset-inline: auto 0;
+    transform: none;
+    width: 40px;
+    height: 40px;
+  }
+  .trace-header .trace-nav-actions-panel {
+    position: static;
+    max-height: none;
+    margin-top: 6px;
+    box-shadow: none;
+  }
+}

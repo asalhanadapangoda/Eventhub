@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import SiteFooter from '../../common/SiteFooter';
-import { TraceNavbar } from '../Home/App';
+import { TraceNavbar } from '../../common/TraceNavbar';
 import { contactService } from '../Innovation-Academy/services/api';
 import './index.css';
 

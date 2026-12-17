@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ProjectDetails } from '../components/ProjectDetails';
-import { projects as staticProjects } from '../data/projects';
+import { projects as staticProjects, mergeProjects, projectSlug } from '../data/projects';
 import { cachedFetchJson } from '../../../common/apiCache';
 
 export function ProjectPage() {
@@ -12,29 +12,25 @@ export function ProjectPage() {
     cachedFetchJson('/api/settings/content/projects', { ttlMs: 120000 })
       .then((res) => {
         if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-          const staticBySlug = new Map(staticProjects.map((p) => [p.slug, p]));
-          const merged = res.data.map((item) => {
-            const base = staticBySlug.get(item.slug) || {};
-            return {
-              ...base,
-              ...item,
-              image: item.image || base.image,
-            };
-          });
-          setProjectsList(merged);
+          setProjectsList(mergeProjects(res.data));
         }
       })
       .catch(() => {});
   }, []);
 
-  const project = projectsList.find((item) => item.slug === slug);
+  const project = projectsList.find((item) => item.slug === projectSlug(slug));
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [slug]);
+
+  useEffect(() => {
     document.title = project
       ? `${project.name} | TRACE Sri Lanka`
       : 'Project Not Found | TRACE Sri Lanka';
-  }, [slug, project]);
+  }, [project]);
 
   return <ProjectDetails project={project} />;
 }

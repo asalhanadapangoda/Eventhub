@@ -1,7 +1,7 @@
 import React from 'react';
 import { PRIVACY_HREF } from '../../common/navigation';
 import SiteFooter from '../../common/SiteFooter';
-import { TraceNavbar } from '../Home/App';
+import { TraceNavbar } from '../../common/TraceNavbar';
 import termsText from './terms-and-conditions.txt?raw';
 import privacyText from './privacy-policy.txt?raw';
 import './index.css';

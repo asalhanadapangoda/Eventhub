@@ -1,5 +1,5 @@
 import React from 'react';
-import { TraceNavbar } from '../../Home/App';
+import { TraceNavbar } from '../../../common/TraceNavbar';
 
 export default function Navbar({
   activeTab,
@@ -46,7 +46,6 @@ export default function Navbar({
     <TraceNavbar
       activeKey={activeTab === 'venues-page' ? 'spaces' : 'events'}
       fixed
-      overlayHero={activeTab === 'home'}
       actions={actions}
       onNavigate={handleNavigate}
     />

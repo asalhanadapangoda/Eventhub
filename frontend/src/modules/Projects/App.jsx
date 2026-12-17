@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Home } from './pages/Home';
 import { ProjectPage } from './pages/ProjectPage';
 import SiteFooter from '../../common/SiteFooter';
-import { TraceNavbar } from '../Home/App';
+import { TraceNavbar } from '../../common/TraceNavbar';
 import './index.css';
 
 export function App() {

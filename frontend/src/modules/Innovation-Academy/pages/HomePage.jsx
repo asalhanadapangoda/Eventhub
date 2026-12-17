@@ -225,8 +225,7 @@ export default function HomePage() {
 
   return (
     <div className="academy-home min-h-screen flex flex-col">
-      {/* 1. Header / Navigation (transparent over hero at top, frosted white on scroll) */}
-      <Navbar overlayHero />
+      <Navbar fixed />
 
       <main className="flex-1">
         {/* 2. Hero Section */}

@@ -11,6 +11,12 @@ const { protect, authorize } = require('../../event-and-space/middleware/authMid
 
 const adminAccess = authorize('admin', 'super_admin', 'branch_admin');
 
+// Visibility can change at any time, including for a previously public article.
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 router.get('/', (req, res, next) => {
   if (req.query.includeDrafts !== 'true') return next();
 

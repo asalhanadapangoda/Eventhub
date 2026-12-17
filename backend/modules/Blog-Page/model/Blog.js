@@ -1,5 +1,9 @@
 const mongoose = require('mongoose');
 
+function requiredWhenPublished() {
+  return this.isPublished !== false;
+}
+
 const blogSchema = new mongoose.Schema(
   {
     title: {
@@ -19,11 +23,14 @@ const blogSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: true,
+      trim: true,
+      required: [requiredWhenPublished, 'Article summary is required'],
     },
+    content: { type: String, trim: true, required: [requiredWhenPublished, 'Full article is required'] },
+    author: { type: String, trim: true, default: '' },
     publishedDate: {
       type: String,
-      required: true,
+      required: [requiredWhenPublished, 'Published date is required'],
       trim: true,
     },
     publishedTime: {
@@ -35,8 +42,10 @@ const blogSchema = new mongoose.Schema(
       type: [String],
       default: [],
       validate: {
-        validator: (arr) => Array.isArray(arr) && arr.length <= 4,
-        message: 'A blog post can include at most 4 photos.',
+        validator(images) {
+          return images.length <= 4 && (!this.isPublished || images.length > 0);
+        },
+        message: 'Published articles need a cover photo and can have up to four gallery photos including the cover.',
       },
     },
     location: {
@@ -48,13 +57,14 @@ const blogSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    showOnHome: { type: Boolean, default: true },
     isPublished: {
       type: Boolean,
       default: true,
     },
     sourceUrl: {
       type: String,
-      default: 'https://tracesrilanka.lk/blog',
+      default: '',
       trim: true,
     },
     createdBy: {

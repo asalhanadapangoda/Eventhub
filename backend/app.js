@@ -29,7 +29,6 @@ const { seedInitialEvents } = require("./modules/event-and-space/controllers/eve
 const { seedAdminUser } = require("./modules/event-and-space/controllers/authController");
 const { seedInitialVenues } = require("./modules/event-and-space/controllers/venueController");
 const { seedInitialVenueBookings } = require("./modules/event-and-space/controllers/venueBookingController");
-const { seedInitialBlogs } = require("./modules/Blog-Page/controllers/blogController");
 
 const helmet = require("helmet");
 const cors = require("cors");
@@ -222,7 +221,6 @@ const connectDB = async () => {
         seedAdminUser(),
         seedInitialVenues(),
         seedInitialVenueBookings(),
-        seedInitialBlogs(),
         academyModule.seedAcademyIfNeeded ? academyModule.seedAcademyIfNeeded() : Promise.resolve(),
       ]);
     } catch (seedErr) {

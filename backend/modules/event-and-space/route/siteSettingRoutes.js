@@ -1,8 +1,10 @@
 const express = require("express");
+const fs = require("node:fs/promises");
 const router = express.Router();
 const SiteSetting = require("../model/SiteSetting");
 const { protect, authorize } = require("../middleware/authMiddleware");
 const logger = require("../../../common/logger");
+const { uploadVideo } = require("../../../common/cloudinary");
 
 // Default Fallback Hero Configuration (Exact original video & text)
 const DEFAULT_HERO_SETTINGS = {
@@ -89,11 +91,60 @@ router.put("/hero", protect, authorize("admin", "super_admin", "branch_admin"), 
 
 // In-memory cache for dynamic CMS content (community, projects)
 const cachedContentByKey = new Map();
+const innovatorsKey = "content_young-innovators";
+
+// Cloudinary validates the format on upload. Check local files before publishing them.
+async function hasVideoHeader(file) {
+  const handle = await fs.open(file.path, "r");
+  try {
+    const header = Buffer.alloc(12);
+    const { bytesRead } = await handle.read(header);
+    if (bytesRead < header.length) return false;
+    return file.mimetype === "video/mp4"
+      ? header.toString("ascii", 4, 8) === "ftyp"
+      : header.readUInt32BE(0) === 0x1a45dfa3;
+  } finally {
+    await handle.close();
+  }
+}
+
+router.post("/young-innovators/video", protect, authorize("admin", "super_admin", "branch_admin"), (req, res) => {
+  uploadVideo.single("file")(req, res, async (err) => {
+    if (err || !req.file) {
+      const message = err?.code === "LIMIT_FILE_SIZE"
+        ? "Video exceeds the 100 MB limit."
+        : "Unable to upload video. Choose a valid MP4 or WebM file.";
+      return res.status(400).json({ success: false, message });
+    }
+
+    const file = req.file;
+    try {
+      if (file.destination && !(await hasVideoHeader(file))) {
+        await fs.unlink(file.path);
+        return res.status(400).json({ success: false, message: "Invalid video file." });
+      }
+      const videoUrl = file.destination ? `/uploads/${file.filename}` : file.secure_url || file.path;
+      if (!videoUrl) throw new Error("Video storage did not return a URL");
+      const data = { videoUrl };
+      await SiteSetting.findOneAndUpdate(
+        { key: innovatorsKey },
+        { $set: { data } },
+        { upsert: true }
+      );
+      cachedContentByKey.set(innovatorsKey, data);
+      res.json({ success: true, data });
+    } catch (error) {
+      if (file.destination) await fs.unlink(file.path).catch(() => {});
+      logger.error({ err: error.message }, "Error publishing Young Innovators video");
+      res.status(500).json({ success: false, message: "Could not publish the video." });
+    }
+  });
+});
 
 // GET /api/settings/content/:key - Public endpoint for Community & Projects dynamic data
 router.get("/content/:key", async (req, res) => {
-  res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
   const cleanKey = `content_${String(req.params.key || "").toLowerCase().trim()}`;
+  res.setHeader("Cache-Control", cleanKey === innovatorsKey ? "no-store" : "public, max-age=60, stale-while-revalidate=300");
 
   if (cachedContentByKey.has(cleanKey)) {
     return res.json({ success: true, data: cachedContentByKey.get(cleanKey) });

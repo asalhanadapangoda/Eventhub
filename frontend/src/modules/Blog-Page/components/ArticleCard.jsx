@@ -1,24 +1,16 @@
 import React from 'react';
 import { ArrowRight, Clock, Images } from 'lucide-react';
-import { DEFAULT_BLOG_FALLBACK_IMAGE, formatBlogCategory, formatBlogDate, formatBlogTime } from '../data/blogData';
+import { articleHref, DEFAULT_BLOG_FALLBACK_IMAGE, formatBlogCategory, formatBlogDate, formatBlogTime } from '../data/blogData';
 
-export default function ArticleCard({ blog, onSelect }) {
+export default function ArticleCard({ blog }) {
   const images = Array.isArray(blog.images) && blog.images.length > 0 ? blog.images : [DEFAULT_BLOG_FALLBACK_IMAGE];
   const coverImage = images[0];
   const formattedDate = formatBlogDate(blog.publishedDate);
   const formattedTime = formatBlogTime(blog.publishedTime);
 
   return (
-    <article
-      onClick={() => onSelect(blog)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(blog);
-        }
-      }}
+    <a
+      href={articleHref(blog)}
       className="group bg-white rounded-2xl border border-trace-line/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col cursor-pointer"
     >
       {/* Top Image */}
@@ -76,7 +68,7 @@ export default function ArticleCard({ blog, onSelect }) {
           </span>
         </div>
       </div>
-    </article>
+    </a>
   );
 }
 

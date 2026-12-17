@@ -1,10 +1,14 @@
-
-
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { invalidateApiCache } from '../../../../common/apiCache';
-import { BLOG_CATEGORIES, formatBlogCategory } from '../../../Blog-Page/data/blogData';
+import { createPortal } from 'react-dom';
+import { Eye, FilePenLine, Upload, X } from 'lucide-react';
+import { Article } from '../../../Blog-Page/components/ArticlePage';
+import BlogContentEditor from './BlogContentEditor';
+import './AdminBlogTab.css';
+import { invalidateApiCache, resolveApiUrl } from '../../../../common/apiCache';
+import { BLOG_CATEGORIES, formatBlogCategory, articleHref } from '../../../Blog-Page/data/blogData';
 
-const BLOG_EDITOR_CATEGORIES = [...BLOG_CATEGORIES.slice(1), 'News', 'Innovation', 'Community'];
+const BLOG_EDITOR_CATEGORIES = BLOG_CATEGORIES.slice(1);
+const blogsUrl = resolveApiUrl('/api/blogs');
 const EMPTY_PHOTOS = ['', '', '', ''];
 
 const getTodayDate = () => {
@@ -29,8 +33,11 @@ const buildEmptyForm = () => ({
   publishedTime: getCurrentTime(),
   location: 'TRACE Expert City, Colombo 10',
   description: '',
+  content: '',
+  author: '',
   photos: [...EMPTY_PHOTOS],
   featured: false,
+  showOnHome: true,
 });
 
 export default function AdminBlogTab({ token, showToast }) {
@@ -43,11 +50,15 @@ export default function AdminBlogTab({ token, showToast }) {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [form, setForm] = useState(buildEmptyForm);
 
+  const [preview, setPreview] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('All');
+  const isLive = blogs.some(blog => blog._id === editingId && blog.isPublished !== false);
+  const busy = saving || uploadingSlot !== null;
   const formRef = useRef(null);
   const batchFileInputRef = useRef(null);
 
   const getAuthToken = useCallback(
-    () => localStorage.getItem('eventhub_token') || token || '',
+    () => token || localStorage.getItem('eventhub_token') || '',
     [token]
   );
 
@@ -64,7 +75,7 @@ export default function AdminBlogTab({ token, showToast }) {
     setLoading(true);
     try {
       const authToken = getAuthToken();
-      const res = await fetch('/api/blogs?includeDrafts=true', {
+      const res = await fetch(blogsUrl + '?includeDrafts=true', {
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       });
       const json = await res.json();
@@ -93,7 +104,7 @@ export default function AdminBlogTab({ token, showToast }) {
     const fd = new FormData();
     fd.append('file', file);
     const authToken = getAuthToken();
-    const res = await fetch('/api/upload', {
+    const res = await fetch(resolveApiUrl('/api/upload'), {
       method: 'POST',
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       body: fd,
@@ -127,7 +138,8 @@ export default function AdminBlogTab({ token, showToast }) {
   };
 
   const handleBatchUpload = async (e) => {
-    const files = Array.from(e.target.files || []).slice(0, 4);
+    const available = form.photos.filter(photo => !photo.trim()).length;
+    const files = Array.from(e.target.files || []).slice(0, available);
     e.target.value = '';
     if (files.length === 0) return;
 
@@ -142,15 +154,10 @@ export default function AdminBlogTab({ token, showToast }) {
         const nextPhotos = [...prev.photos];
         let urlCursor = 0;
         for (let i = 0; i < 4 && urlCursor < urls.length; i += 1) {
-          if (!nextPhotos[i]) {
+          if (!nextPhotos[i].trim()) {
             nextPhotos[i] = urls[urlCursor];
             urlCursor += 1;
           }
-        }
-        // Overwrite from start if slots were already filled
-        while (urlCursor < urls.length) {
-          nextPhotos[urlCursor] = urls[urlCursor];
-          urlCursor += 1;
         }
         return { ...prev, photos: nextPhotos };
       });
@@ -166,14 +173,6 @@ export default function AdminBlogTab({ token, showToast }) {
     setForm((prev) => {
       const nextPhotos = [...prev.photos];
       nextPhotos[idx] = value;
-      return { ...prev, photos: nextPhotos };
-    });
-  };
-
-  const handleRemovePhoto = (idx) => {
-    setForm((prev) => {
-      const nextPhotos = [...prev.photos];
-      nextPhotos[idx] = '';
       return { ...prev, photos: nextPhotos };
     });
   };
@@ -205,31 +204,55 @@ export default function AdminBlogTab({ token, showToast }) {
       publishedTime: blog.publishedTime || getCurrentTime(),
       location: blog.location || 'TRACE Expert City, Colombo 10',
       description: blog.description || '',
+      content: blog.content || '',
+      author: blog.author || '',
       photos: padded,
       featured: Boolean(blog.featured),
+      showOnHome: blog.showOnHome !== false,
     });
     if (formRef.current) {
       formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
+  const uploadInlineImage = async (file) => {
+    setUploadingSlot('inline');
+    try {
+      return await uploadSingleFile(file);
+    } catch (error) {
+      notify(error.message, 'error');
+      return null;
+    } finally {
+      setUploadingSlot(null);
+    }
+  };
+
+  const cleanImages = form.photos.map(photo => photo.trim()).filter(Boolean);
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const cleanImages = form.photos.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 4);
+    if (busy) return;
+    const action = e.nativeEvent.submitter?.value;
+    if (!action) return;
+    const publish = action === 'publish';
+    if (!publish && isLive && !window.confirm('Save these changes and hide this article from the public blog?')) return;
 
     if (!form.title.trim()) {
       notify('Please enter a blog title', 'error');
       return;
     }
-    if (!form.description.trim()) {
-      notify('Please enter the blog description', 'error');
+    if (publish && !form.description.trim()) {
+      notify('Please enter an article summary', 'error');
       return;
     }
-    if (!form.publishedDate) {
+    if (publish && !form.content.trim()) {
+      notify('Please enter the full article', 'error');
+      return;
+    }
+    if (publish && !form.publishedDate) {
       notify('Please select a published date', 'error');
       return;
     }
-    if (cleanImages.length === 0) {
+    if (publish && cleanImages.length === 0) {
       notify('Please add at least 1 photo (up to 4 photos)', 'error');
       return;
     }
@@ -237,7 +260,7 @@ export default function AdminBlogTab({ token, showToast }) {
     setSaving(true);
     try {
       const authToken = getAuthToken();
-      const endpoint = editingId ? `/api/blogs/${editingId}` : '/api/blogs';
+      const endpoint = editingId ? blogsUrl + '/' + editingId : blogsUrl;
       const method = editingId ? 'PUT' : 'POST';
 
       const res = await fetch(endpoint, {
@@ -253,16 +276,21 @@ export default function AdminBlogTab({ token, showToast }) {
           publishedTime: form.publishedTime,
           location: form.location.trim() || 'TRACE Expert City, Colombo 10',
           description: form.description.trim(),
+          content: form.content.trim(),
+          author: form.author.trim(),
           images: cleanImages,
-          featured: form.featured,
+          featured: publish && form.featured,
+          showOnHome: form.showOnHome,
+          isPublished: publish,
         }),
       });
 
       const json = await res.json();
       if (res.ok && json.success) {
-        invalidateApiCache('/api/blogs');
-        notify(editingId ? 'Blog post updated!' : 'Blog post published!', 'success');
-        handleResetForm();
+        invalidateApiCache(blogsUrl);
+        notify(publish ? (isLive ? 'Article updated' : 'Article published') : 'Draft saved privately', 'success');
+        if (publish) handleResetForm();
+        else setEditingId(json.data._id);
         await fetchBlogs();
       } else {
         notify(json.message || 'Failed to save blog post', 'error');
@@ -279,13 +307,13 @@ export default function AdminBlogTab({ token, showToast }) {
     if (!window.confirm(`Delete "${blog.title}"?`)) return;
     try {
       const authToken = getAuthToken();
-      const res = await fetch(`/api/blogs/${blog._id}`, {
+      const res = await fetch(blogsUrl + '/' + blog._id, {
         method: 'DELETE',
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        invalidateApiCache('/api/blogs');
+        invalidateApiCache(blogsUrl);
         notify('Blog post deleted', 'success');
         if (editingId === blog._id) {
           handleResetForm();
@@ -300,11 +328,18 @@ export default function AdminBlogTab({ token, showToast }) {
     }
   };
 
-  const activePhotoCount = form.photos.filter((p) => Boolean(p && p.trim())).length;
+  const field = (key) => ({
+    value: form[key],
+    onChange: (event) => {
+      const value = event.target.value;
+      setForm(prev => ({ ...prev, [key]: value }));
+    },
+  });
 
   const displayedBlogs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return blogs.filter((b) => {
+      if (statusFilter !== 'All' && (b.isPublished === false ? 'Drafts' : 'Published') !== statusFilter) return false;
       if (categoryFilter !== 'All' && formatBlogCategory(b) !== categoryFilter) return false;
       if (!q) return true;
       return (
@@ -312,592 +347,147 @@ export default function AdminBlogTab({ token, showToast }) {
         (b.description || '').toLowerCase().includes(q)
       );
     });
-  }, [blogs, searchQuery, categoryFilter]);
+  }, [blogs, searchQuery, categoryFilter, statusFilter]);
 
   return (
-    <div className="manage-blog-container">
-      {/* Header Row */}
-      <div className="admin-dashboard-title-row">
-        <div>
-          <h1 className="admin-page-title">Blog &amp; News Manager</h1>
-          <p style={{ fontSize: '0.95rem', color: '#64748b', marginTop: '0.2rem' }}>
-            Publish and manage blog articles with up to 4 photos, description, date, and time.
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <a
-            href="/blog"
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              background: '#f8fafc',
-              color: '#334155',
-              border: '1px solid #cbd5e1',
-              padding: '0.65rem 1.1rem',
-              borderRadius: '8px',
-              fontWeight: 600,
-              fontSize: '0.88rem',
-            }}
-          >
-            <i className="fa-solid fa-arrow-up-right-from-square"></i> View Blog Page
-          </a>
-        </div>
+    <div className="blog-manager">
+      <div className="blog-row">
+        <h1>Blog &amp; News Manager</h1>
+        <a href="/blog" target="_blank" rel="noreferrer">View public blog ↗</a>
       </div>
 
-      {/* Add / Edit Blog Form */}
-      <form
-        ref={formRef}
-        onSubmit={handleSubmit}
-        style={{
-          background: '#ffffff',
-          borderRadius: '16px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
-          padding: '1.5rem',
-          marginBottom: '1.75rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1.25rem',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <i className={`fa-solid ${editingId ? 'fa-pen-to-square' : 'fa-circle-plus'}`} style={{ color: '#2563eb' }}></i>
-            {editingId ? 'Edit Blog Post' : 'Create New Blog Post'}
-          </h2>
-          {editingId && (
-            <button
-              type="button"
-              onClick={handleResetForm}
-              style={{
-                background: '#f1f5f9',
-                color: '#475569',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '0.45rem 0.9rem',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Cancel Edit
-            </button>
-          )}
+      <form ref={formRef} onSubmit={handleSubmit} className="blog-panel">
+        <div className="blog-row">
+          <h2>{isLive ? 'Edit published article' : editingId ? 'Edit draft' : 'Create new article'}</h2>
+          {editingId && <button type="button" disabled={busy} onClick={handleResetForm}>Close editor</button>}
         </div>
-
-        {/* Title & Category */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-          <div style={{ gridColumn: 'span 2' }}>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.35rem' }}>
-              Blog Title *
-            </label>
-            <input
-              type="text"
-              value={form.title}
-              onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-              placeholder="Enter headline..."
-              required
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                height: '42px',
-                padding: '0.6rem 0.85rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.9rem',
-                color: '#0f172a',
-              }}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.35rem' }}>
-              Category
-            </label>
-            <select
-              value={form.category}
-              onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                height: '42px',
-                padding: '0.6rem 0.85rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.9rem',
-                color: '#0f172a',
-                background: '#ffffff',
-              }}
-            >
-              {BLOG_EDITOR_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Date, Time & Location */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', alignItems: 'end' }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.35rem' }}>
-              Date *
-            </label>
-            <input
-              type="date"
-              value={form.publishedDate}
-              onChange={(e) => setForm((prev) => ({ ...prev, publishedDate: e.target.value }))}
-              required
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                height: '42px',
-                padding: '0.6rem 0.85rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.9rem',
-                color: '#0f172a',
-              }}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.35rem' }}>
-              Time
-            </label>
-            <input
-              type="time"
-              value={form.publishedTime}
-              onChange={(e) => setForm((prev) => ({ ...prev, publishedTime: e.target.value }))}
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                height: '42px',
-                padding: '0.6rem 0.85rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.9rem',
-                color: '#0f172a',
-              }}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.35rem' }}>
-              Location
-            </label>
-            <input
-              type="text"
-              value={form.location}
-              onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
-              placeholder="TRACE Expert City, Colombo 10"
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                height: '42px',
-                padding: '0.6rem 0.85rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.9rem',
-                color: '#0f172a',
-              }}
-            />
-          </div>
-
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', height: '42px', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 600, color: '#1e293b' }}>
-            <input
-              type="checkbox"
-              checked={form.featured}
-              onChange={(e) => setForm((prev) => ({ ...prev, featured: e.target.checked }))}
-              style={{ width: '16px', height: '16px', accentColor: '#2563eb' }}
-            />
-            Pin as Featured Article
+        <fieldset disabled={busy}>
+          <label>Article title *
+            <input {...field('title')} placeholder="Enter headline..." required />
           </label>
-        </div>
-
-        {/* Description */}
-        <div>
-          <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '0.35rem' }}>
-            Description *
+          <div className="blog-fields">
+            <label>Category
+              <select {...field('category')}>
+                {BLOG_EDITOR_CATEGORIES.map(cat => <option key={cat}>{cat}</option>)}
+              </select>
+            </label>
+            <label>Author
+              <input {...field('author')} id="blog-author" placeholder="TRACE Sri Lanka" />
+            </label>
+            <label>Location
+              <input {...field('location')} />
+            </label>
+            <label>Publication date *
+              <input type="date" {...field('publishedDate')} required />
+            </label>
+            <label>Time
+              <input type="time" {...field('publishedTime')} />
+            </label>
+          </div>
+          <label>Short summary *
+            <textarea rows={3} id="blog-summary" {...field('description')} required placeholder="Introduce your article for the blog listing." />
           </label>
-          <textarea
-            rows={5}
-            value={form.description}
-            onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-            placeholder="Write the full blog article content / description..."
-            required
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: '0.75rem 0.85rem',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              fontSize: '0.9rem',
-              lineHeight: 1.55,
-              color: '#0f172a',
-              resize: 'vertical',
-            }}
+          <BlogContentEditor
+            value={form.content}
+            onChange={content => setForm(prev => ({ ...prev, content }))}
+            uploadImage={uploadInlineImage}
+            busy={busy}
           />
-        </div>
-
-        {/* 4 Photos Grid */}
-        <div style={{ background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.9rem' }}>
-            <div>
-              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0f172a' }}>
-                Blog Photos ({activePhotoCount} / 4)
-              </span>
-              <span style={{ fontSize: '0.78rem', color: '#64748b', marginLeft: '0.5rem' }}>
-                Upload up to 4 photos (Photo 1 is used as the cover card image)
-              </span>
-            </div>
-
-            <div>
-              <input
-                ref={batchFileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleBatchUpload}
-                style={{ display: 'none' }}
-              />
-              <button
-                type="button"
-                onClick={() => batchFileInputRef.current?.click()}
-                disabled={uploadingSlot !== null}
-                style={{
-                  background: '#e0f2fe',
-                  color: '#0369a1',
-                  border: '1px solid #bae6fd',
-                  borderRadius: '8px',
-                  padding: '0.45rem 0.9rem',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                }}
-              >
-                <i className={`fa-solid ${uploadingSlot === 'batch' ? 'fa-spinner fa-spin' : 'fa-images'}`}></i>
-                {uploadingSlot === 'batch' ? 'Uploading...' : 'Upload Multiple (Max 4)'}
+          <div>
+            <div className="blog-row">
+              <h3>Cover &amp; gallery ({cleanImages.length}/4)</h3>
+              <input type="file" accept="image/*" ref={batchFileInputRef} multiple hidden onChange={handleBatchUpload} />
+              <button type="button" disabled={cleanImages.length === 4} onClick={() => batchFileInputRef.current.click()}>
+                <Upload /> Upload multiple
               </button>
             </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.9rem' }}>
-            {form.photos.map((photoUrl, idx) => (
-              <div
-                key={`photo-slot-${idx}`}
-                style={{
-                  background: '#ffffff',
-                  borderRadius: '10px',
-                  border: idx === 0 ? '1px solid #93c5fd' : '1px solid #e2e8f0',
-                  padding: '0.75rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.55rem',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: idx === 0 ? '#1d4ed8' : '#475569' }}>
-                    {idx === 0 ? 'Photo 1 (Cover)' : `Photo ${idx + 1}`}
-                  </span>
-                  <div style={{ display: 'flex', gap: '0.35rem' }}>
-                    {idx > 0 && photoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => handleMakeCover(idx)}
-                        style={{
-                          fontSize: '0.68rem',
-                          fontWeight: 600,
-                          background: '#eff6ff',
-                          color: '#2563eb',
-                          border: 'none',
-                          borderRadius: '5px',
-                          padding: '2px 6px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Set Cover
-                      </button>
-                    )}
-                    {photoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemovePhoto(idx)}
-                        aria-label={`Remove photo ${idx + 1}`}
-                        style={{
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          background: '#fee2e2',
-                          color: '#dc2626',
-                          border: 'none',
-                          borderRadius: '5px',
-                          padding: '2px 7px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        ×
-                      </button>
-                    )}
+            <small>The first photo is the cover. Other gallery photos appear after the article.</small>
+            <div className="blog-photos">
+              {form.photos.map((photo, index) => (
+                <div key={index} className="blog-slot">
+                  <div className="blog-row">
+                    <strong>{index === 0 ? 'Cover *' : 'Photo ' + (index + 1)}</strong>
+                    {index > 0 && photo && <button type="button" onClick={() => handleMakeCover(index)}>Set cover</button>}
+                    {photo && <button type="button" aria-label={'Remove photo ' + (index + 1)} onClick={() => handlePhotoUrlChange(index, '')}><X /></button>}
                   </div>
+                  {photo && <img src={photo} alt={'Photo ' + (index + 1)} />}
+                  <label className="blog-upload">
+                    <Upload /> {photo ? 'Replace photo' : 'Upload photo'}
+                    <input type="file" accept="image/*" onChange={e => handleSlotFileUpload(index, e)} />
+                  </label>
+                  <input aria-label={'Photo URL ' + (index + 1)} value={photo} onChange={e => handlePhotoUrlChange(index, e.target.value)} placeholder="Or paste image URL..." />
                 </div>
-
-                {/* Preview Box */}
-                <div
-                  style={{
-                    height: '110px',
-                    borderRadius: '8px',
-                    background: '#f1f5f9',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px dashed #cbd5e1',
-                  }}
-                >
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt={`Slot ${idx + 1}`}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  ) : (
-                    <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>No photo selected</span>
-                  )}
-                </div>
-
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.4rem',
-                    padding: '0.4rem 0.65rem',
-                    borderRadius: '7px',
-                    background: '#f8fafc',
-                    border: '1px solid #cbd5e1',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    color: '#334155',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <i className={`fa-solid ${uploadingSlot === idx ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}></i>
-                  {uploadingSlot === idx ? 'Uploading...' : 'Upload Photo'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleSlotFileUpload(idx, e)}
-                    disabled={uploadingSlot !== null}
-                    style={{ display: 'none' }}
-                  />
-                </label>
-
-                <input
-                  type="text"
-                  value={photoUrl}
-                  onChange={(e) => handlePhotoUrlChange(idx, e.target.value)}
-                  placeholder="Or paste image URL..."
-                  style={{
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    padding: '0.4rem 0.6rem',
-                    borderRadius: '6px',
-                    border: '1px solid #e2e8f0',
-                    fontSize: '0.75rem',
-                    color: '#334155',
-                  }}
-                />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Submit Row */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-          <button
-            type="submit"
-            disabled={saving || uploadingSlot !== null}
-            className="btn-create-event-blue"
-            style={{
-              padding: '0.7rem 1.4rem',
-              borderRadius: '10px',
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-            }}
-          >
-            <i className={`fa-solid ${saving ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`}></i>
-            {saving ? 'Saving...' : editingId ? 'Update Blog Post' : 'Publish Blog Post'}
+          <label className="blog-pin">
+            <input type="checkbox" checked={form.featured} onChange={e => setForm({ ...form, featured: e.target.checked })} />
+            Pin as featured when published
+          </label>
+          {form.category === 'Delegation Visit' && (
+            <label className="blog-pin">
+              <input type="checkbox" checked={form.showOnHome} onChange={e => setForm({ ...form, showOnHome: e.target.checked })} />
+              Include in Delegation Visits on the home page
+            </label>
+          )}
+        </fieldset>
+        <div className="blog-row blog-actions">
+          <small role="status">{uploadingSlot !== null ? 'Uploading photo…' : saving ? 'Saving…' : 'Drafts are private. Only a title is needed to save a draft.'}</small>
+          <button type="button" disabled={busy} onClick={() => setPreview(true)}><Eye /> Preview</button>
+          <button type="submit" value="draft" formNoValidate disabled={busy}>{isLive ? 'Hide and save as draft' : 'Save draft'}</button>
+          <button type="submit" value="publish" disabled={busy} className="blog-primary">
+            {isLive ? 'Update Blog Post' : 'Publish Blog Post'}
           </button>
         </div>
       </form>
 
-      {/* Published Blog Posts List */}
-      <div
-        style={{
-          background: '#ffffff',
-          borderRadius: '16px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
-          padding: '1.5rem',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              style={{
-                height: '38px',
-                padding: '0 0.75rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.85rem',
-                background: '#ffffff',
-                color: '#0f172a',
-              }}
-            >
-              <option value="All">All Categories</option>
-              {BLOG_EDITOR_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search blog posts..."
-              style={{
-                height: '38px',
-                width: '220px',
-                padding: '0 0.85rem',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.85rem',
-                color: '#0f172a',
-              }}
-            />
+      {preview && createPortal(
+        <dialog
+          ref={node => { if (node && !node.open) node.showModal(); }}
+          className="blog-preview tw-module"
+          aria-label="Article preview"
+          onClose={() => setPreview(false)}
+        >
+          <div className="blog-row">
+            <strong>Article preview</strong>
+            <button type="button" onClick={e => e.currentTarget.closest('dialog').close()}><X /> Back to editor</button>
           </div>
+          <div className="blog-article">
+            <Article preview blog={{ ...form, title: form.title || 'Untitled article', images: cleanImages }} />
+          </div>
+        </dialog>, document.body
+      )}
+
+      <section className="blog-panel">
+        <div className="blog-row">
+          <h2>Articles ({displayedBlogs.length})</h2>
+          <select aria-label="Visibility" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+            <option value="All">All statuses</option><option>Published</option><option>Drafts</option>
+          </select>
+          <select aria-label="Filter categories" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+            <option value="All">All categories</option>
+            {BLOG_EDITOR_CATEGORIES.map(cat => <option key={cat}>{cat}</option>)}
+          </select>
+          <input type="search" aria-label="Search blog posts" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search blog posts..." />
         </div>
-
-        {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-            Loading blog posts...
-          </div>
-        ) : displayedBlogs.length === 0 ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-            No blog posts match your filter.
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            {displayedBlogs.map((blog) => {
-              const photos = Array.isArray(blog.images) ? blog.images : [];
-              return (
-                <div
-                  key={blog._id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '1rem',
-                    padding: '0.9rem 1rem',
-                    borderRadius: '12px',
-                    border: '1px solid #e2e8f0',
-                    background: '#f8fafc',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: '1 1 320px', minWidth: 0 }}>
-                    <img
-                      src={photos[0] || '/about-us/hero.jpeg'}
-                      alt={blog.title}
-                      onError={(e) => {
-                        e.currentTarget.src = '/about-us/hero.jpeg';
-                      }}
-                      style={{
-                        width: '84px',
-                        height: '62px',
-                        borderRadius: '8px',
-                        objectFit: 'cover',
-                        flexShrink: 0,
-                        background: '#e2e8f0',
-                      }}
-                    />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
-                        {blog.featured && (
-                          <span style={{ fontSize: '0.68rem', fontWeight: 700, background: '#0b4f71', color: '#ffffff', padding: '2px 7px', borderRadius: '999px' }}>
-                            Featured
-                          </span>
-                        )}
-                        <span style={{ fontSize: '0.68rem', fontWeight: 700, background: '#e0f2fe', color: '#0284c7', padding: '2px 7px', borderRadius: '999px' }}>
-                          {formatBlogCategory(blog)}
-                        </span>
-                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
-                          {blog.publishedDate} {blog.publishedTime ? `• ${blog.publishedTime}` : ''}
-                        </span>
-                        <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                          ({photos.length}/4 photos)
-                        </span>
-                      </div>
-
-                      <h4 style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.2rem 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {blog.title}
-                      </h4>
-                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {blog.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-                    <button
-                      type="button"
-                      onClick={() => handleEditBlog(blog)}
-                      style={{
-                        background: '#ffffff',
-                        color: '#1d4ed8',
-                        border: '1px solid #bfdbfe',
-                        borderRadius: '8px',
-                        padding: '0.45rem 0.85rem',
-                        fontSize: '0.8rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <i className="fa-solid fa-pen"></i> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteBlog(blog)}
-                      style={{
-                        background: '#fff1f2',
-                        color: '#dc2626',
-                        border: '1px solid #fecdd3',
-                        borderRadius: '8px',
-                        padding: '0.45rem 0.85rem',
-                        fontSize: '0.8rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <i className="fa-solid fa-trash"></i> Delete
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        {loading ? <p>Loading articles…</p> : displayedBlogs.length === 0 ? <p>No matching articles.</p> :
+          displayedBlogs.map(blog => (
+            <div key={blog._id} className="blog-row blog-entry">
+              {blog.images?.[0] && <img src={blog.images[0]} alt="" loading="lazy" />}
+              <div className="blog-entry-copy">
+                <small>
+                  <strong>{blog.isPublished === false ? 'Private draft' : 'Published'}</strong>
+                  {blog.featured && ' · Featured'} · {formatBlogCategory(blog)} · {blog.publishedDate} {blog.publishedTime}
+                </small>
+                <h3>{blog.title}</h3>
+                <p>{blog.description}</p>
+              </div>
+              {blog.isPublished !== false && <a href={articleHref(blog)} target="_blank" rel="noreferrer">View ↗</a>}
+              <button type="button" disabled={busy} onClick={() => handleEditBlog(blog)}><FilePenLine /> Edit</button>
+              <button type="button" disabled={busy} onClick={() => handleDeleteBlog(blog)}>Delete</button>
+            </div>
+          ))}
+      </section>
     </div>
   );
 }

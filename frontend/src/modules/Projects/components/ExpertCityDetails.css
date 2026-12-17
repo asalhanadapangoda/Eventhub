@@ -24,79 +24,27 @@
 
 .expert-city-directory-header {
   display: grid;
-  gap: 1.25rem;
+  gap: clamp(1.25rem, 3vw, 2rem);
   margin-bottom: clamp(1.75rem, 4vw, 3rem);
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--trace-iris-100);
-  border-radius: 1.5rem;
-  background: linear-gradient(135deg, var(--trace-iris-50), var(--trace-white) 70%);
-  box-shadow: 0 12px 30px rgb(48 38 132 / 6%);
 }
 
 .expert-city-directory-header h2 {
-  margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-.expert-city-jump-links {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+.expert-city-directory .project-jump-links a {
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
 }
 
-.expert-city-jump-links a {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) 1rem;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 4.25rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--trace-iris-100);
-  border-radius: 0.85rem;
-  background: var(--trace-white);
-  color: var(--trace-ink);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.35;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+.expert-city-directory .project-jump-links small {
+  font-size: 0.85rem;
 }
 
-.expert-city-jump-links a:hover {
-  border-color: var(--trace-iris-300);
-  background-color: var(--trace-iris-50);
-  color: var(--trace-iris-700);
-}
-
-.expert-city-jump-links a:focus-visible,
 .expert-city-offering[href]:focus-visible {
   outline: 2px solid var(--trace-iris);
   outline-offset: 3px;
-}
-
-.expert-city-jump-icon {
-  display: grid;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 0.6rem;
-  background: var(--trace-iris-100);
-  color: var(--trace-iris-700);
-}
-
-.expert-city-jump-arrow {
-  color: var(--trace-iris-700);
-}
-
-@media (max-width: 900px) {
-  .expert-city-jump-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .expert-city-jump-links {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .expert-city-groups {
@@ -114,16 +62,6 @@
   align-items: center;
   gap: 0.8rem;
   margin-bottom: 1rem;
-}
-
-.expert-city-icon {
-  display: inline-grid;
-  flex: 0 0 42px;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 0.7rem;
-  background: var(--trace-iris-100);
-  color: var(--trace-iris-700);
 }
 
 .expert-city-group h3 {
@@ -146,9 +84,12 @@
 }
 
 .expert-city-offering-media {
-  height: clamp(8rem, 14vw, 10rem);
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
   border-bottom: 1px solid var(--trace-slate-200);
-  background: var(--trace-iris-50);
+  background: var(--trace-white);
 }
 
 .expert-city-offering-copy {

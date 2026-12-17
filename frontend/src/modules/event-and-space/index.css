@@ -160,10 +160,6 @@ body:has(> #root > .app-root) {
   padding-top: calc(var(--trace-navbar-height) + 1px);
 }
 
-.main-content.no-nav-offset {
-  padding-top: 0 !important;
-}
-
 .nav-container {
   max-width: 1280px;
   height: var(--trace-navbar-height);
@@ -2545,38 +2541,6 @@ textarea:not(.tw-module *):focus {
   flex-direction: column;
 }
 
-.details-header {
-  background: #ffffff;
-  border-bottom: 1px solid var(--trace-slate-200);
-  padding: 1rem 2rem;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.details-header-container {
-  width: 96%;
-  max-width: 1680px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.details-header .brand-logo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--trace-ink);
-}
-
-.details-header .logo-icon {
-  color: var(--primary-blue);
-  font-size: 1.4rem;
-}
-
 .btn-back-link {
   background: transparent;
   border: none;
@@ -2604,6 +2568,10 @@ textarea:not(.tw-module *):focus {
   max-width: 1680px;
   margin: 0 auto;
   padding: 0 1rem;
+}
+
+.details-container > .btn-back-link {
+  margin-bottom: 1.5rem;
 }
 
 .details-grid-layout {

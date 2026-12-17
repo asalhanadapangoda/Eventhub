@@ -661,7 +661,7 @@ export default function App() {
     }
   }, [currentUser]);
 
-  const hideHeaderFooter = activeTab === 'event-details';
+  const hasOwnFooter = activeTab === 'event-details';
   const isEventList = EVENT_LIST_TABS.some(({ id }) => id === activeTab);
   const eventNavigation = (
     <nav className="event-list-tabs" aria-label="Browse events">
@@ -680,28 +680,19 @@ export default function App() {
 
   return (
     <div className="app-root">
-      {!hideHeaderFooter && (
-        <Navbar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          currentUser={currentUser}
-          logout={promptLogout}
-          openAdminModal={openEventAdmin}
-          openMyRegistrationsModal={() => {
-            setActiveTab('my-events');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-      )}
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        currentUser={currentUser}
+        logout={promptLogout}
+        openAdminModal={openEventAdmin}
+        openMyRegistrationsModal={() => {
+          setActiveTab('my-events');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
-      <main
-        className={`main-content ${activeTab === 'home'
-          ? 'is-home'
-          : hideHeaderFooter
-            ? 'no-nav-offset'
-            : 'has-nav-offset'
-          }`}
-      >
+      <main className={`main-content ${activeTab === 'home' ? 'is-home' : 'has-nav-offset'}`}>
         {isEventList && (
           <div className="event-list-heading">
             <h1>Events</h1>
@@ -835,7 +826,7 @@ export default function App() {
         </React.Suspense>
       </main>
 
-      {!hideHeaderFooter && <SiteFooter />}
+      {!hasOwnFooter && <SiteFooter />}
 
       {/* Modals - Async Lazy-Loaded and Conditionally Mounted */}
       <React.Suspense fallback={null}>
